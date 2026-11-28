@@ -11,6 +11,7 @@ public class PageNames {
     public static final String MANAGER_SCHOOL_SIGNUP = "SCHOOL_SIGNUP";
     public static final String MANAGER_ACADEMIC_YEAR_MANAGEMENT = "ACADEMIC_YEAR_MANAGEMENT";
     public static final String MANAGER_SUBJECT_MANAGEMENT = "SUBJECT_MANAGEMENT";
+    public static final String MANAGER_SUBJECT_ACADEMICYEAR = "MANAGER_SUBJECT_ACADEMICYEAR";
     public static final String MANAGER_TEACHER_MANAGEMENT = "MANAGER_TEACHER_MANAGEMENT";
     public static final String CREATE_STUDENT = "CREATE_STUDENT";
     public static final String MANAGER_STUDENT_MANAGEMENT = "MANAGER_STUDENT_MANAGEMENT";

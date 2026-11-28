@@ -23,6 +23,7 @@ public class ManagerHomePageUI extends JPanel {
     private JButton schoolRegButton;
     private JButton academicYearButton;
     private JButton subjectManagementButton;
+    private JButton subjectAcadYearButton;
     private JButton passwordRequestsButton;
     private JButton superManagerButton;
     private JButton logoutButton;
@@ -79,6 +80,8 @@ public class ManagerHomePageUI extends JPanel {
                 }
         });
 
+        subjectAcadYearButton = new JButton("SubjectAcadYear");
+
         schoolRegButton = new JButton("School Management");
         academicYearButton = new JButton("Academic Year Management");
         subjectManagementButton = new JButton("Subject Management");
@@ -90,6 +93,7 @@ public class ManagerHomePageUI extends JPanel {
         pages.add(schoolRegButton);
         pages.add(academicYearButton);
         pages.add(subjectManagementButton);
+        pages.add(subjectAcadYearButton);
         pages.add(teacherManagementButton);
         pages.add(passwordRequestsButton);
         pages.add(logoutButton);
@@ -109,6 +113,10 @@ public class ManagerHomePageUI extends JPanel {
 
         subjectManagementButton.addActionListener(event
                 -> this.app.showPage(PageNames.MANAGER_SUBJECT_MANAGEMENT)
+        );
+
+        subjectAcadYearButton.addActionListener(event
+                -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR)
         );
 
         passwordRequestsButton.addActionListener(event

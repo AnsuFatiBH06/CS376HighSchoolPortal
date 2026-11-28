@@ -31,12 +31,8 @@ public class ManagerSubjectsUI extends JPanel {
 
     private final JTextField nameField = new JTextField(18);
     private final JTextField codeField = new JTextField(18);
-    private final JTextField optionalityField = new JTextField("core", 18);
-    private final JTextField passMarkField = new JTextField("60.0", 18);
-    private final JTextField maxMarkField = new JTextField("100.0", 18);
-    private final JTextField examSeriesNumberField = new JTextField("1", 18);
 
-    JLabel ruleSet = new JLabel(
+    private final JLabel ruleSet = new JLabel(
             """
             <html>
                 <br />
@@ -45,9 +41,6 @@ public class ManagerSubjectsUI extends JPanel {
                 <p>3) Subject Name should match this regex:<br />^[A-Za-z0-9 '&-]+$</p>
                 <p>4) Subject Code should be between 3 and 15 characters</p>
                 <p>5) Subject Code can only include uppercase letters, numbers, and hyphens</p>
-                <p>6) Pass and Max Marks should be positive decimal numbers</p>
-                <p>7) Pass Mark should not exceed Max Mark</p>
-                <p>8) Exam Series Number should be between 1 and 4</p>
             </html>
             """
         );
@@ -56,11 +49,7 @@ public class ManagerSubjectsUI extends JPanel {
             new Object[]{
                     "ID",
                     "Name",
-                    "Code",
-                    "Optionality",
-                    "Pass Mark",
-                    "Max Mark",
-                    "Exam Series Number"
+                    "Code"
             }, 0) {
 
         @Override
@@ -110,10 +99,7 @@ public class ManagerSubjectsUI extends JPanel {
 
         addField(form, constraints, 0, "Subject Name", nameField);
         addField(form, constraints, 1, "Subject Code", codeField);
-        addField(form, constraints, 2, "Optionality (core/optional)", optionalityField);
-        addField(form, constraints, 3, "Pass Mark (positive decimal)", passMarkField);
-        addField(form, constraints, 4, "Maximum Mark (positive decimal)", maxMarkField);
-        addField(form, constraints, 5, "Number of exams for that subject", examSeriesNumberField);
+
 
         // JLabel note = new JLabel(
         //         "Rules are saved separately for each academic year."
@@ -161,8 +147,9 @@ public class ManagerSubjectsUI extends JPanel {
         JPanel bottom = new JPanel(new BorderLayout());
 
         JButton backButton = new JButton("Back to Manager Home");
-
         bottom.add(backButton, BorderLayout.WEST);
+        JButton refreshButton = new JButton("Refresh Existing Subjects");
+        bottom.add(refreshButton, BorderLayout.EAST);
 
         add(bottom, BorderLayout.SOUTH);
 
@@ -183,6 +170,8 @@ public class ManagerSubjectsUI extends JPanel {
                 clearForm();
             }
         });
+
+        refreshButton.addActionListener(event -> refreshSubjects());
         
         backButton.addActionListener(event -> app.goBack());
 
@@ -221,40 +210,16 @@ public class ManagerSubjectsUI extends JPanel {
         }
 
         try {
-            float passMark = parseFloat(passMarkField, "Pass Mark");
-            float maxMark = parseFloat(maxMarkField, "Max Mark");
-            int examSeriesNumber = parseInt(examSeriesNumberField, "Number of Exams");
-
-            String isItCoreStr = optionalityField.getText().toLowerCase();
-            boolean isItCore;
-
-            if (isItCoreStr.equals("core")) {
-                isItCore = true;
-            } else if (isItCoreStr.equals("optional")) {
-                isItCore = false;
-            } else {
-                showError("Invalid optionality. Please type 'core' or 'optional'.");
-                return;
-            }
-
             String detailsValidError = SubjectManagementService.validateSubject(
                                                                                 nameField.getText(),
-                                                                                codeField.getText(),
-                                                                                isItCore,
-                                                                                passMark,
-                                                                                maxMark,
-                                                                                examSeriesNumber
+                                                                                codeField.getText()
                                                                             );
 
             if (detailsValidError == null) {
                 Subject created = subjectManagementService.createSubject(
                         manager,
                         nameField.getText(),
-                        codeField.getText(),
-                        isItCore,
-                        passMark,
-                        maxMark,
-                        examSeriesNumber
+                        codeField.getText()
                 );
 
                 JOptionPane.showMessageDialog(
@@ -270,9 +235,6 @@ public class ManagerSubjectsUI extends JPanel {
             } else {
                 showError(detailsValidError);
             }
-        } catch (NumberFormatException exception) {
-
-            showError(exception.getMessage());
 
         } catch (IllegalArgumentException | IllegalStateException exception) {
 
@@ -284,30 +246,7 @@ public class ManagerSubjectsUI extends JPanel {
         }
     }
 
-    private float parseFloat(JTextField field, String fieldName) {
-        try {
-            return Float.parseFloat(field.getText().trim());
-
-        } catch (NumberFormatException exception) {
-
-            throw new NumberFormatException(
-                    fieldName + " must be a decimal number (such as 60.0)."
-            );
-        }
-    }
-
-    private int parseInt(JTextField field, String fieldName) {
-        try {
-            return Integer.parseInt(field.getText().trim());
-
-        } catch (NumberFormatException exception) {
-            throw new NumberFormatException(
-                fieldName + " must be a whole number (such as 2)."
-            );
-        }
-    }
-
-    private void refreshSubjects() {
+    public void refreshSubjects() {
 
         tableModel.setRowCount(0);
 
@@ -321,15 +260,15 @@ public class ManagerSubjectsUI extends JPanel {
             List<Subject> subjectList = subjectManagementService.getSubjects(manager);
 
             for (Subject subject : subjectList) {
-                String isItCore = subject.getIsCore() ? "Core" : "Optional";
+                // String isItCore = subject.getIsCore() ? "Core" : "Optional";
                 tableModel.addRow(new Object[]{
                         subject.getSubjectID(),
                         subject.getSubjectName(),
-                        subject.getSubjectCode(),
-                        isItCore,
-                        subject.getPassMark(),
-                        subject.getMaxMark(),
-                        subject.getExamSeriesNumber()
+                        subject.getSubjectCode()
+                        // isItCore,
+                        // subject.getPassMark(),
+                        // subject.getMaxMark(),
+                        // subject.getExamSeriesNumber()
                 });
             }
 
@@ -352,10 +291,10 @@ public class ManagerSubjectsUI extends JPanel {
 
         nameField.setText(String.valueOf(tableModel.getValueAt(row, 1)));
         codeField.setText(String.valueOf(tableModel.getValueAt(row, 2)));
-        optionalityField.setText(String.valueOf(tableModel.getValueAt(row, 3)));
-        passMarkField.setText(String.valueOf(tableModel.getValueAt(row, 4)));
-        maxMarkField.setText(String.valueOf(tableModel.getValueAt(row, 5)));
-        examSeriesNumberField.setText(String.valueOf(tableModel.getValueAt(row, 6)));
+        // optionalityField.setText(String.valueOf(tableModel.getValueAt(row, 3)));
+        // passMarkField.setText(String.valueOf(tableModel.getValueAt(row, 4)));
+        // maxMarkField.setText(String.valueOf(tableModel.getValueAt(row, 5)));
+        // examSeriesNumberField.setText(String.valueOf(tableModel.getValueAt(row, 6)));
     }
 
     private void clearForm() {
@@ -364,11 +303,11 @@ public class ManagerSubjectsUI extends JPanel {
 
         nameField.setText("");
         codeField.setText("");
-        optionalityField.setText("core");
+        // optionalityField.setText("core");
 
-        passMarkField.setText("60.0");
-        maxMarkField.setText("100.0");
-        examSeriesNumberField.setText("1");
+        // passMarkField.setText("60.0");
+        // maxMarkField.setText("100.0");
+        // examSeriesNumberField.setText("1");
     }
 
     private int showConfirmationPrompt(String message, String title) {
