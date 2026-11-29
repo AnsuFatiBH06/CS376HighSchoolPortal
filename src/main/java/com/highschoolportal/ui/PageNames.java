@@ -7,9 +7,11 @@ public class PageNames {
     // Manager Pages
     public static final String MANAGER_HOMEPAGE = "MANAGER_HOMEPAGE";
     public static final String MANAGER_PASSWORD_RESET_REQUEST = "MANAGER_PASSWORD_RESET_REQUEST";
+    public static final String MANAGER_SCHOOL_MANAGEMENT = "MANAGER_SCHOOL_MANAGEMENT";
     public static final String MANAGER_SCHOOL_SIGNUP = "SCHOOL_SIGNUP";
     public static final String MANAGER_ACADEMIC_YEAR_MANAGEMENT = "ACADEMIC_YEAR_MANAGEMENT";
     public static final String MANAGER_SUBJECT_MANAGEMENT = "SUBJECT_MANAGEMENT";
+    public static final String MANAGER_SUBJECT_ACADEMICYEAR = "MANAGER_SUBJECT_ACADEMICYEAR";
     public static final String MANAGER_TEACHER_MANAGEMENT = "MANAGER_TEACHER_MANAGEMENT";
     public static final String CREATE_STUDENT = "CREATE_STUDENT";
     public static final String MANAGER_STUDENT_MANAGEMENT = "MANAGER_STUDENT_MANAGEMENT";
@@ -35,5 +37,6 @@ public class PageNames {
 
     // Student Pages
     public static final String STUDENT_HOMEPAGE = "STUDENT_HOMEPAGE";
+    public static final String STUDENT_CURRICULUM = "STUDENT_CURRICULUM";
     public static final String STUDENT_TEACHING_MATERIALS = "STUDENT_TEACHING_MATERIALS";
 }

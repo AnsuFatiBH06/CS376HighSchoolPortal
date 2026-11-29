@@ -78,6 +78,31 @@ public class StudentHomePageUI extends JPanel {
 
         JButton update = new JButton("Update Password");
         JButton request = new JButton("Request Password Reset");
+        JButton logoutButton = new JButton("Logout");
+        logoutButton.setBackground(Color.RED);
+        actions.add(update); actions.add(request); actions.add(logoutButton);
+        add(actions, BorderLayout.CENTER);
+        update.addActionListener(event -> app.showPage(PageNames.UPDATE_PASSWORD));
+        request.addActionListener(event -> app.showPage(PageNames.PASSWORD_RESET_REQUEST));
+        logoutButton.addActionListener(event -> handleLogout());
+    }
+
+    private int showConfirmationPrompt(String message, String title) {
+            return JOptionPane.showConfirmDialog(
+                this,
+                message,
+                title,
+                JOptionPane.YES_NO_OPTION
+        );
+    }
+
+    private void handleLogout() {
+        if (showConfirmationPrompt(
+                                "Are you sure of logging out?", 
+                                "Confirm Logout") == JOptionPane.YES_OPTION
+                        ) {
+                                app.logout();
+                        }
 
         actions.add(update);
         actions.add(request);

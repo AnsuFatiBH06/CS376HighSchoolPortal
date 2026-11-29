@@ -21,11 +21,12 @@ public class SubjectManagementService {
 
     public static String validateSubject(
             String name,
-            String code,
-            boolean isCore,
-            float passMark,
-            float maxMark,
-            int examSeriesNumber) {
+            String code
+            // boolean isCore,
+            // float passMark,
+            // float maxMark,
+            // int examSeriesNumber
+        ) {
 
         if (name == null || name.isBlank()) {
             return "Subject Name should not be empty.";
@@ -51,11 +52,7 @@ public class SubjectManagementService {
             return "Subject Code can only include uppercase letters, numbers, and hyphens";
         }
 
-        return validateRules(
-                passMark,
-                maxMark,
-                examSeriesNumber
-        );
+        return null;
     }
 
     public static String validateRules(
@@ -85,21 +82,22 @@ public class SubjectManagementService {
     public Subject createSubject(
             Manager manager,
             String name,
-            String code,
-            boolean isCore,
-            float passMark,
-            float maxMark,
-            int examSeriesNumber) throws SQLException {
+            String code
+            // boolean isCore,
+            // float passMark,
+            // float maxMark,
+            // int examSeriesNumber
+        ) throws SQLException {
 
         validateManager(manager);
 
         String validationError = validateSubject(
                 name,
-                code,
-                isCore,
-                passMark,
-                maxMark,
-                examSeriesNumber
+                code
+                // isCore,
+                // passMark,
+                // maxMark,
+                // examSeriesNumber
         );
 
         if (validationError != null) {
@@ -126,10 +124,6 @@ public class SubjectManagementService {
                 0,
                 name,
                 code,
-                isCore,
-                passMark,
-                maxMark,
-                examSeriesNumber,
                 manager.getSchoolID()
         );
 
@@ -140,84 +134,6 @@ public class SubjectManagementService {
         validateManager(manager);
         return subjectRepository.findBySchoolID(manager.getSchoolID());
     }
-
-    // public void updateRules(
-    //         Manager manager,
-    //         int academicYearID,
-    //         int minOptionalSubjects,
-    //         int maxOptionalSubjects,
-    //         int requiredPassedSubjects) throws SQLException {
-
-    //     validateManager(manager);
-
-    //     String validationError = validateRules(
-    //             minOptionalSubjects,
-    //             maxOptionalSubjects,
-    //             requiredPassedSubjects
-    //     );
-
-    //     if (validationError != null) {
-    //         throw new IllegalArgumentException(validationError);
-    //     }
-
-    //     if (academicYearID <= 0) {
-    //         throw new IllegalArgumentException(
-    //                 "Select an academic year first."
-    //         );
-    //     }
-
-    //     if (academicYearRepository.findByIDAndSchoolID(
-    //             academicYearID, manager.getSchoolID()).isEmpty()) {
-
-    //         throw new IllegalArgumentException(
-    //                 "The selected academic year does not belong to your school."
-    //         );
-    //     }
-
-    //     if (!academicYearRepository.isSchoolApproved(manager.getSchoolID())) {
-    //         throw new IllegalStateException(
-    //                 "Only managers of an approved school can change academic-year rules."
-    //         );
-    //     }
-
-    //     int availableOptionalSubjects =
-    //             academicYearRepository.countOptionalSubjects(academicYearID);
-
-    //     if (availableOptionalSubjects > 0
-    //             && maxOptionalSubjects > availableOptionalSubjects) {
-
-    //         throw new IllegalArgumentException(
-    //                 "The maximum optional subjects cannot exceed the number of "
-    //                         + "optional subjects offered in this academic year ("
-    //                         + availableOptionalSubjects + ")."
-    //         );
-    //     }
-
-    //     int availableSubjects =
-    //             academicYearRepository.countSubjects(academicYearID);
-
-    //     if (availableSubjects > 0
-    //             && requiredPassedSubjects > availableSubjects) {
-
-    //         throw new IllegalArgumentException(
-    //                 "Required passed subjects cannot exceed the number of "
-    //                         + "subjects offered in this academic year ("
-    //                         + availableSubjects + ")."
-    //         );
-    //     }
-
-    //     if (!academicYearRepository.updateRules(
-    //             academicYearID,
-    //             manager.getSchoolID(),
-    //             minOptionalSubjects,
-    //             maxOptionalSubjects,
-    //             requiredPassedSubjects)) {
-
-    //         throw new SQLException(
-    //                 "The academic-year rules could not be updated."
-    //         );
-    //     }
-    // }
 
     private void validateManager(Manager manager) {
         if (manager == null) {
