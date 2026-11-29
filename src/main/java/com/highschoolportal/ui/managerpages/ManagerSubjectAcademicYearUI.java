@@ -104,11 +104,16 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         // academicYearCombo.setSize(15, 5);
 
         JPanel form = buildAssignmentForm();
+        JScrollPane formScroll = new JScrollPane(form);
+        formScroll.setBorder(BorderFactory.createTitledBorder(
+                "Assignment Form -- If Academic Years did not load, Press on the 'Load Academic Year' button"
+        ));
+
 
         subjectsTable.setAutoCreateRowSorter(true);
         JScrollPane tableScroll = new JScrollPane(subjectsTable);
         tableScroll.setBorder(BorderFactory.createTitledBorder(
-                "Your Current Subjects"
+                "Your Current Subjects -- If they did not load, Press on the 'Refresh Existing Subjects' button"
         ));
 
         subjectsTable.getSelectionModel().addListSelectionListener(event -> {
@@ -119,7 +124,7 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
 
         JSplitPane split = new JSplitPane(
                         JSplitPane.VERTICAL_SPLIT,
-                        form,
+                        formScroll,
                         tableScroll
                     );
 

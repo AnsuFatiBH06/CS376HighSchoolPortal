@@ -8,7 +8,11 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class StudentHomePageUI extends JPanel {
+    private final App app;
+
     public StudentHomePageUI(App app) {
+        this.app = app;
+
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(24, 28, 24, 28));
         JLabel heading = new JLabel("Student Homepage");
@@ -17,9 +21,30 @@ public class StudentHomePageUI extends JPanel {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton update = new JButton("Update Password");
         JButton request = new JButton("Request Password Reset");
-        actions.add(update); actions.add(request);
+        JButton logoutButton = new JButton("Logout");
+        logoutButton.setBackground(Color.RED);
+        actions.add(update); actions.add(request); actions.add(logoutButton);
         add(actions, BorderLayout.CENTER);
         update.addActionListener(event -> app.showPage(PageNames.UPDATE_PASSWORD));
         request.addActionListener(event -> app.showPage(PageNames.PASSWORD_RESET_REQUEST));
+        logoutButton.addActionListener(event -> handleLogout());
+    }
+
+    private int showConfirmationPrompt(String message, String title) {
+            return JOptionPane.showConfirmDialog(
+                this,
+                message,
+                title,
+                JOptionPane.YES_NO_OPTION
+        );
+    }
+
+    private void handleLogout() {
+        if (showConfirmationPrompt(
+                                "Are you sure of logging out?", 
+                                "Confirm Logout") == JOptionPane.YES_OPTION
+                        ) {
+                                app.logout();
+                        }
     }
 }

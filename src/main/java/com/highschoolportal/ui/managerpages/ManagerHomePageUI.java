@@ -127,7 +127,7 @@ public class ManagerHomePageUI extends JPanel {
                 -> app.showPage(PageNames.MANAGER_TEACHER_MANAGEMENT)
         );
 
-        logoutButton.addActionListener(event -> app.logout());
+        logoutButton.addActionListener(event -> handleLogout());
 
     }
 
@@ -147,5 +147,14 @@ public class ManagerHomePageUI extends JPanel {
                 "Manager Homepage",
                 JOptionPane.ERROR_MESSAGE
         );
+    }
+
+    private void handleLogout() {
+        if (showConfirmationPrompt(
+                                "Are you sure of logging out?", 
+                                "Confirm Logout") == JOptionPane.YES_OPTION
+                        ) {
+                                app.logout();
+                        }
     }
 }

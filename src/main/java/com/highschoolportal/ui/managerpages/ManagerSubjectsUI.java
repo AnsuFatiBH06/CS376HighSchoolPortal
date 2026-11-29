@@ -136,7 +136,7 @@ public class ManagerSubjectsUI extends JPanel {
         JScrollPane tableScroll = new JScrollPane(subjectsTable);
 
         tableScroll.setBorder(BorderFactory.createTitledBorder(
-                "Your Current Subjects"
+                "Your Current Subjects -- If they did not load, Press on the 'Refresh Existing Subjects' button"
         ));
 
         content.add(formContainer, BorderLayout.NORTH);

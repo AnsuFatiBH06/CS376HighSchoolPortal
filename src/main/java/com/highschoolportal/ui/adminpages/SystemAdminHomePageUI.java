@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import com.highschoolportal.app.App;
@@ -78,7 +79,24 @@ public class SystemAdminHomePageUI extends JPanel {
                 -> this.app.showPage(PageNames.ADMIN_PASSWORD_MANAGEMENT)
         );
 
-        logoutButton.addActionListener(event -> app.logout());
+        logoutButton.addActionListener(event -> handleLogout());
+    }
 
+    private int showConfirmationPrompt(String message, String title) {
+            return JOptionPane.showConfirmDialog(
+                this,
+                message,
+                title,
+                JOptionPane.YES_NO_OPTION
+        );
+    }
+
+    private void handleLogout() {
+        if (showConfirmationPrompt(
+                                "Are you sure of logging out?", 
+                                "Confirm Logout") == JOptionPane.YES_OPTION
+                        ) {
+                                app.logout();
+                        }
     }
 }
