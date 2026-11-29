@@ -1,4 +1,3 @@
-
 package com.highschoolportal.ui.studentpages;
 
 import com.highschoolportal.app.App;
@@ -74,17 +73,37 @@ public class StudentHomePageUI extends JPanel {
 
         add(content, BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel actions = new JPanel(new GridLayout(0, 3, 8, 8));
 
         JButton update = new JButton("Update Password");
         JButton request = new JButton("Request Password Reset");
+        JButton attendance = new JButton("Weekly Attendance");
+        JButton curriculum = new JButton("Curriculum");
+        JButton materials = new JButton("Teaching Materials");
         JButton logoutButton = new JButton("Logout");
         logoutButton.setBackground(Color.RED);
-        actions.add(update); actions.add(request); actions.add(logoutButton);
+        actions.add(update);
+        actions.add(request);
+        actions.add(attendance);
+        actions.add(curriculum);
+        actions.add(materials);
+        actions.add(logoutButton);
         add(actions, BorderLayout.SOUTH);
         update.addActionListener(event -> app.showPage(PageNames.UPDATE_PASSWORD));
         request.addActionListener(event -> app.showPage(PageNames.PASSWORD_RESET_REQUEST));
+        attendance.addActionListener(event -> app.showPage(PageNames.STUDENT_ATTENDANCE));
+        curriculum.addActionListener(event -> app.showPage(PageNames.STUDENT_CURRICULUM));
+        materials.addActionListener(event -> app.showPage(PageNames.STUDENT_TEACHING_MATERIALS));
         logoutButton.addActionListener(event -> handleLogout());
+        addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0
+                    && !isShowing()) {
+                loadingYears = true;
+                academicYearCombo.removeAllItems();
+                loadingYears = false;
+                statusLabel.setText("Load your academic years to view your status.");
+            }
+        });
     }
 
     private int showConfirmationPrompt(String message, String title) {
