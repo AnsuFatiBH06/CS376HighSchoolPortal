@@ -81,7 +81,7 @@ public class StudentHomePageUI extends JPanel {
         JButton logoutButton = new JButton("Logout");
         logoutButton.setBackground(Color.RED);
         actions.add(update); actions.add(request); actions.add(logoutButton);
-        add(actions, BorderLayout.CENTER);
+        add(actions, BorderLayout.SOUTH);
         update.addActionListener(event -> app.showPage(PageNames.UPDATE_PASSWORD));
         request.addActionListener(event -> app.showPage(PageNames.PASSWORD_RESET_REQUEST));
         logoutButton.addActionListener(event -> handleLogout());
@@ -103,19 +103,6 @@ public class StudentHomePageUI extends JPanel {
                         ) {
                                 app.logout();
                         }
-
-        actions.add(update);
-        actions.add(request);
-
-        add(actions, BorderLayout.SOUTH);
-
-        update.addActionListener(
-                event -> app.showPage(PageNames.UPDATE_PASSWORD)
-        );
-
-        request.addActionListener(
-                event -> app.showPage(PageNames.PASSWORD_RESET_REQUEST)
-        );
     }
 
     private void loadAcademicYears() {
