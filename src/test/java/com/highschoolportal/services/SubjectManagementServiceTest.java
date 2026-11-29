@@ -12,11 +12,11 @@ class SubjectManagementServiceTest {
 
         assertNull(SubjectManagementService.validateSubject(
                 "Logic & Algorithms",
-                "CS282",
-                true,
-                40,
-                100,
-                1
+                "CS282"
+                // true,
+                // 40,
+                // 100,
+                // 1
         ));
     }
 
@@ -25,11 +25,11 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 " ",
-                "CS282",
-                true,
-                40,
-                100,
-                1
+                "CS282"
+                // true,
+                // 40,
+                // 100,
+                // 1
         ).contains("Subject Name"));
     }
 
@@ -38,11 +38,11 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "Logic & Algorithms",
-                " ",
-                true,
-                40,
-                100,
-                1
+                " "
+                // true,
+                // 40,
+                // 100,
+                // 1
         ).contains("Subject Code"));
     }
 
@@ -51,11 +51,11 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "LL",
-                "CS282",
-                true,
-                40,
-                100,
-                1
+                "CS282"
+                // true,
+                // 40,
+                // 100,
+                // 1
         ).contains("between 3 and 45 characters"));
     }
 
@@ -64,11 +64,11 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "Logic & AlgorithmsLogic & AlgorithmsLogic & AlgorithmsLogic & AlgorithmsLogic & AlgorithmsLogic & AlgorithmsLogic & AlgorithmsLogic & Algorithms",
-                "CS282",
-                true,
-                40,
-                100,
-                1
+                "CS282"
+                // true,
+                // 40,
+                // 100,
+                // 1
         ).contains("between 3 and 45 characters"));
     }
 
@@ -77,11 +77,7 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "@@@@@###",
-                "CS282",
-                true,
-                40,
-                100,
-                1
+                "CS282"
         ).contains("valid subject name"));
     }
 
@@ -90,11 +86,7 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "Logic & Algorithms",
-                "CS",
-                true,
-                40,
-                100,
-                1
+                "CS"
         ).contains("between 3 and 15 characters"));
     }
 
@@ -103,11 +95,7 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "Logic & Algorithms",
-                "CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282",
-                true,
-                40,
-                100,
-                1
+                "CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282CS282"
         ).contains("between 3 and 15 characters"));
     }
 
@@ -116,21 +104,14 @@ class SubjectManagementServiceTest {
 
         assertTrue(SubjectManagementService.validateSubject(
                 "Logic & Algorithms",
-                "ccccccc",
-                true,
-                40,
-                100,
-                1
+                "ccccccc"
         ).contains("uppercase letters, numbers, and hyphens"));
     }
 
     @Test
     void rejectsNegativePassMark() {
 
-        assertTrue(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertTrue(SubjectManagementService.validateRules(
                 -50,
                 100,
                 1
@@ -140,10 +121,7 @@ class SubjectManagementServiceTest {
     @Test
     void rejectsNegativeMaxMark() {
 
-        assertTrue(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertTrue(SubjectManagementService.validateRules(
                 40,
                 -100,
                 1
@@ -153,10 +131,7 @@ class SubjectManagementServiceTest {
     @Test
     void acceptsPassMarkEqualToMaxMark() {
 
-        assertNull(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertNull(SubjectManagementService.validateRules(
                 60,
                 60,
                 1
@@ -166,10 +141,7 @@ class SubjectManagementServiceTest {
     @Test
     void rejectsPassMarkGreaterThanMaxMark() {
 
-        assertTrue(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertTrue(SubjectManagementService.validateRules(
                 90,
                 50,
                 1
@@ -179,10 +151,7 @@ class SubjectManagementServiceTest {
     @Test
     void acceptsFourExams() {
 
-        assertNull(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertNull(SubjectManagementService.validateRules(
                 40,
                 100,
                 4
@@ -192,10 +161,7 @@ class SubjectManagementServiceTest {
     @Test
     void rejectsZeroExams() {
 
-        assertTrue(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertTrue(SubjectManagementService.validateRules(
                 40,
                 100,
                 0
@@ -205,10 +171,7 @@ class SubjectManagementServiceTest {
     @Test
     void rejectsMoreThanFourExams() {
 
-        assertTrue(SubjectManagementService.validateSubject(
-                "Logic & Algorithms",
-                "CS282",
-                true,
+        assertTrue(SubjectManagementService.validateRules(
                 40,
                 100,
                 5

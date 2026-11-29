@@ -55,10 +55,8 @@ public class SubjectRepository {
 
         String sql = """
                 INSERT INTO Subject
-                (Name, Code, IsCore,
-                 PassMark, MaxMark,
-                 ExamSeriesNumber, SchoolID)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                (Name, Code, SchoolID)
+                VALUES (?, ?, ?)
                 """;
 
         try (Connection connection = MySQLConnect.getInstance().getConnection();
@@ -67,11 +65,11 @@ public class SubjectRepository {
 
             statement.setString(1, subject.getSubjectName());
             statement.setString(2, subject.getSubjectCode());
-            statement.setBoolean(3, subject.getIsCore());
-            statement.setFloat(4, subject.getPassMark());
-            statement.setFloat(5, subject.getMaxMark());
-            statement.setInt(6, subject.getExamSeriesNumber());
-            statement.setInt(7, subject.getSchoolID());
+            // statement.setBoolean(3, subject.getIsCore());
+            // statement.setFloat(4, subject.getPassMark());
+            // statement.setFloat(5, subject.getMaxMark());
+            // statement.setInt(6, subject.getExamSeriesNumber());
+            statement.setInt(3, subject.getSchoolID());
 
             statement.executeUpdate();
 
@@ -86,10 +84,10 @@ public class SubjectRepository {
                         keys.getInt(1),
                         subject.getSubjectName(),
                         subject.getSubjectCode(),
-                        subject.getIsCore(),
-                        subject.getPassMark(),
-                        subject.getMaxMark(),
-                        subject.getExamSeriesNumber(),
+                        // subject.getIsCore(),
+                        // subject.getPassMark(),
+                        // subject.getMaxMark(),
+                        // subject.getExamSeriesNumber(),
                         subject.getSchoolID()
                 );
             }
@@ -99,8 +97,7 @@ public class SubjectRepository {
     public List<Subject> findBySchoolID(int schoolID) throws SQLException {
 
         String sql = """
-                SELECT SubjectID, Name, Code, IsCore,
-                       PassMark, MaxMark, ExamSeriesNumber
+                SELECT *
                 FROM Subject
                 WHERE SchoolID = ?
                 ORDER BY Name DESC, SubjectID DESC
@@ -126,8 +123,7 @@ public class SubjectRepository {
     public Optional<Subject> findByIDAndSchoolID(int subjectID, int schoolID) throws SQLException {
 
         String sql = """
-                SELECT SubjectID, Name, Code, IsCore,
-                       PassMark, MaxMark, ExamSeriesNumber
+                SELECT *
                 FROM Subject
                 WHERE SubjectID = ? AND SchoolID = ?
                 """;
@@ -146,88 +142,15 @@ public class SubjectRepository {
         }
     }
 
-    // public int countOptionalSubjects(int academicYearID) throws SQLException {
-    //     return countSubjects(academicYearID, true);
-    // }
-
-    // public int countSubjects(int academicYearID) throws SQLException {
-    //     return countSubjects(academicYearID, false);
-    // }
-
-    // private int countSubjects(int academicYearID, boolean optionalOnly)
-    //         throws SQLException {
-
-    //     String sql = optionalOnly
-    //             ? """
-    //               SELECT COUNT(*)
-    //               FROM SubjectAcademicYear
-    //               WHERE AcademicYearID = ? AND IsCore = FALSE
-    //               """
-    //             : """
-    //               SELECT COUNT(*)
-    //               FROM SubjectAcademicYear
-    //               WHERE AcademicYearID = ?
-    //               """;
-
-    //     try (Connection connection = MySQLConnect.getInstance().getConnection();
-    //          PreparedStatement statement = connection.prepareStatement(sql)) {
-
-    //         statement.setInt(1, academicYearID);
-
-    //         try (ResultSet result = statement.executeQuery()) {
-    //             result.next();
-    //             return result.getInt(1);
-    //         }
-    //     }
-    // }
-
-    // public boolean updateRules(
-    //         int academicYearID,
-    //         int schoolID,
-    //         int minOptionalSubjects,
-    //         int maxOptionalSubjects,
-    //         int requiredPassedSubjects) throws SQLException {
-
-    //     String sql = """
-    //             UPDATE AcademicYear
-    //             SET MinOptionalSubjects = ?,
-    //                 MaxOptionalSubjects = ?,
-    //                 RequiredPassedSubjects = ?
-    //             WHERE AcademicYearID = ? AND SchoolID = ?
-    //             """;
-
-    //     try (Connection connection = MySQLConnect.getInstance().getConnection();
-    //          PreparedStatement statement = connection.prepareStatement(sql)) {
-
-    //         statement.setInt(1, minOptionalSubjects);
-    //         statement.setInt(2, maxOptionalSubjects);
-    //         statement.setInt(3, requiredPassedSubjects);
-    //         statement.setInt(4, academicYearID);
-    //         statement.setInt(5, schoolID);
-
-    //         return statement.executeUpdate() == 1;
-    //     }
-    // }
-
     private Subject mapRow(ResultSet result) throws SQLException {
-
-        // java.sql.Date sqlStartDate = result.getDate("StartDate");
-        // java.sql.Date sqlEndDate = result.getDate("EndDate");
-
-        // LocalDate startDate = sqlStartDate == null
-        //         ? null : sqlStartDate.toLocalDate();
-
-        // LocalDate endDate = sqlEndDate == null
-        //         ? null : sqlEndDate.toLocalDate();
-
         return new Subject(
                 result.getInt("SubjectID"),
                 result.getString("Name"),
                 result.getString("Code"),
-                result.getBoolean("IsCore"),
-                result.getFloat("PassMark"),
-                result.getFloat("MaxMark"),
-                result.getInt("ExamSeriesNumber"),
+                // result.getBoolean("IsCore"),
+                // result.getFloat("PassMark"),
+                // result.getFloat("MaxMark"),
+                // result.getInt("ExamSeriesNumber"),
                 result.getInt("SchoolID")
         );
     }
