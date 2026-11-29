@@ -131,7 +131,7 @@ public class ManagerHomePageUI extends JPanel {
                                 .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_MANAGEMENT));
                 
                 subjectAcademicYearManagementButton
-                                        .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR));
+                        .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR));
 
                 passwordRequestsButton
                                 .addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_MANAGEMENT));
@@ -205,7 +205,7 @@ public class ManagerHomePageUI extends JPanel {
                                                         + "No changes should have been committed.\n\n"
                                                         + "Please check the database connection and schema.");
                 }
-    }
+        }
 
     private void handleLogout() {
         if (showConfirmationPrompt(
@@ -214,7 +214,7 @@ public class ManagerHomePageUI extends JPanel {
                         ) {
                                 app.logout();
                         }
-                }
+    }
 
         private void updateSchoolButtons() {
                 Manager manager = (Manager) app.getCurrentUser();
