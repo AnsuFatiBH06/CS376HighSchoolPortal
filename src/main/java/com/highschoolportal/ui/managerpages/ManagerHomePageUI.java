@@ -27,6 +27,7 @@ public class ManagerHomePageUI extends JPanel {
         private JButton schoolRegButton;
         private JButton academicYearButton;
         private JButton subjectManagementButton;
+        private JButton subjectAcademicYearManagementButton;
         private JButton passwordRequestsButton;
         private JButton superManagerButton;
         private JButton logoutButton;
@@ -96,6 +97,7 @@ public class ManagerHomePageUI extends JPanel {
                 schoolRegButton = new JButton("School Management");
                 academicYearButton = new JButton("Academic Year Management");
                 subjectManagementButton = new JButton("Subject Management");
+                subjectAcademicYearManagementButton = new JButton("Assign Subject to AcadYear");
 
                 JButton teacherManagementButton = new JButton("Teacher Management");
 
@@ -124,15 +126,11 @@ public class ManagerHomePageUI extends JPanel {
                 academicYearButton.addActionListener(
                                 event -> this.app.showPage(PageNames.MANAGER_ACADEMIC_YEAR_MANAGEMENT));
 
-    private JButton schoolRegButton;
-    private JButton academicYearButton;
-    private JButton subjectManagementButton;
-    private JButton subjectAcadYearButton;
-    private JButton passwordRequestsButton;
-    private JButton superManagerButton;
-    private JButton logoutButton;
                 subjectManagementButton
                                 .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_MANAGEMENT));
+                
+                subjectAcademicYearManagementButton
+                        .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR));
 
                 passwordRequestsButton
                                 .addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_MANAGEMENT));
@@ -141,7 +139,7 @@ public class ManagerHomePageUI extends JPanel {
 
                 deleteSchoolButton.addActionListener(event -> deleteMySchool());
 
-                logoutButton.addActionListener(event -> app.logout());
+                logoutButton.addActionListener(event -> handleLogout());
 
                 updateSchoolButtons();
         }
@@ -206,58 +204,7 @@ public class ManagerHomePageUI extends JPanel {
                                                         + "No changes should have been committed.\n\n"
                                                         + "Please check the database connection and schema.");
                 }
-        });
-
-        subjectAcadYearButton = new JButton("SubjectAcadYear");
-
-        schoolRegButton = new JButton("School Management");
-        academicYearButton = new JButton("Academic Year Management");
-        subjectManagementButton = new JButton("Subject Management");
-        JButton teacherManagementButton = new JButton("Teacher Management");
-        passwordRequestsButton = new JButton("Password Reset Requests");
-        logoutButton = new JButton("Logout");
-        logoutButton.setBackground(Color.RED);
-        pages.add(superManagerButton);
-        pages.add(schoolRegButton);
-        pages.add(academicYearButton);
-        pages.add(subjectManagementButton);
-        pages.add(subjectAcadYearButton);
-        pages.add(teacherManagementButton);
-        pages.add(passwordRequestsButton);
-        pages.add(logoutButton);
-
-        add(pages, BorderLayout.CENTER);
-
-        // add(schoolRegButton);
-        // add(academicYearButton);
-        // add(logoutButton);
-        schoolRegButton.addActionListener(event
-                -> this.app.showPage(PageNames.MANAGER_SCHOOL_MANAGEMENT)
-        );
-
-        academicYearButton.addActionListener(event
-                -> this.app.showPage(PageNames.MANAGER_ACADEMIC_YEAR_MANAGEMENT)
-        );
-
-        subjectManagementButton.addActionListener(event
-                -> this.app.showPage(PageNames.MANAGER_SUBJECT_MANAGEMENT)
-        );
-
-        subjectAcadYearButton.addActionListener(event
-                -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR)
-        );
-
-        passwordRequestsButton.addActionListener(event
-                -> this.app.showPage(PageNames.MANAGER_PASSWORD_MANAGEMENT)
-        );
-
-        teacherManagementButton.addActionListener(event
-                -> app.showPage(PageNames.MANAGER_TEACHER_MANAGEMENT)
-        );
-
-        logoutButton.addActionListener(event -> handleLogout());
-
-    }
+        }
 
     private void handleLogout() {
         if (showConfirmationPrompt(
@@ -267,7 +214,6 @@ public class ManagerHomePageUI extends JPanel {
                                 app.logout();
                         }
     }
-        }
 
         private void updateSchoolButtons() {
                 Manager manager = (Manager) app.getCurrentUser();
