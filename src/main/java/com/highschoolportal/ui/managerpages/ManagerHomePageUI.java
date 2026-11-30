@@ -114,6 +114,7 @@ public class ManagerHomePageUI extends JPanel {
                 pages.add(schoolRegButton);
                 pages.add(academicYearButton);
                 pages.add(subjectManagementButton);
+                pages.add(subjectAcademicYearManagementButton);
                 pages.add(teacherManagementButton);
                 pages.add(passwordRequestsButton);
                 pages.add(deleteSchoolButton);

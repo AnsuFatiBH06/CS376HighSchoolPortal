@@ -122,7 +122,6 @@ public class StudentHomePageUI extends JPanel {
                         ) {
                                 app.logout();
                         }
-
     }
 
     private void loadAcademicYears() {
