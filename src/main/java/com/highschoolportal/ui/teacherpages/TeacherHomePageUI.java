@@ -18,15 +18,31 @@ public class TeacherHomePageUI extends JPanel {
         JLabel heading = new JLabel("Teacher Homepage");
         heading.setFont(heading.getFont().deriveFont(22f));
         add(heading, BorderLayout.NORTH);
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel actions = new JPanel(new GridLayout(0, 3, 8, 8));
         JButton update = new JButton("Update Password");
         JButton request = new JButton("Request Password Reset");
+        JButton attendance = new JButton("Review Attendance");
+        JButton marks = new JButton("Exam Marks");
+        JButton students = new JButton("Subject Students");
+        JButton materials = new JButton("Upload Teaching Material");
         JButton logoutButton = new JButton("Logout");
         logoutButton.setBackground(Color.RED);
-        actions.add(update); actions.add(request); actions.add(logoutButton);
-        add(actions, BorderLayout.CENTER);
+        actions.add(update);
+        actions.add(request);
+        actions.add(attendance);
+        actions.add(marks);
+        actions.add(students);
+        actions.add(materials);
+        actions.add(logoutButton);
+        JPanel actionWrapper = new JPanel(new BorderLayout());
+        actionWrapper.add(actions, BorderLayout.NORTH);
+        add(actionWrapper, BorderLayout.CENTER);
         update.addActionListener(event -> app.showPage(PageNames.UPDATE_PASSWORD));
         request.addActionListener(event -> app.showPage(PageNames.PASSWORD_RESET_REQUEST));
+        attendance.addActionListener(event -> app.showPage(PageNames.TEACHER_ATTENDANCE));
+        marks.addActionListener(event -> TeacherExamMarksUI.open(app));
+        students.addActionListener(event -> app.showPage(PageNames.TEACHER_SUBJECT_STUDENTS));
+        materials.addActionListener(event -> app.showPage(PageNames.TEACHER_UPLOAD_TEACHING_MATERIAL));
         logoutButton.addActionListener(event -> handleLogout());
     }
 

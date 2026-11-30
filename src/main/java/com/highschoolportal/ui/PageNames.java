@@ -30,10 +30,14 @@ public class PageNames {
     public static final String UPDATE_PASSWORD = "UPDATE_PASSWORD";
     public static final String MANAGER_PASSWORD_MANAGEMENT = "MANAGER_PASSWORD_MANAGEMENT";
 
+    public static final String TEACHER_ATTENDANCE = "TEACHER_ATTENDANCE";
+
     // Teacher Pages
     public static final String TEACHER_HOMEPAGE = "TEACHER_HOMEPAGE";
     public static final String TEACHER_SUBJECT_STUDENTS = "TEACHER_SUBJECT_STUDENTS";
     public static final String TEACHER_UPLOAD_TEACHING_MATERIAL = "TEACHER_UPLOAD_TEACHING_MATERIAL";
+
+    public static final String STUDENT_ATTENDANCE = "STUDENT_ATTENDANCE";
 
     // Student Pages
     public static final String STUDENT_HOMEPAGE = "STUDENT_HOMEPAGE";

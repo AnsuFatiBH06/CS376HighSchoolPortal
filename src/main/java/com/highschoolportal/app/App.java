@@ -33,9 +33,11 @@ import com.highschoolportal.ui.managerpages.SchoolSignupUI;
 import com.highschoolportal.ui.shared.LoginUI;
 import com.highschoolportal.ui.shared.PasswordResetRequestUI;
 import com.highschoolportal.ui.shared.UpdatePasswordUI;
+import com.highschoolportal.ui.studentpages.StudentAttendanceUI;
 import com.highschoolportal.ui.studentpages.StudentCurriculumUI;
 import com.highschoolportal.ui.studentpages.StudentHomePageUI;
 import com.highschoolportal.ui.studentpages.TeachingMaterialsUI;
+import com.highschoolportal.ui.teacherpages.TeacherAttendanceUI;
 import com.highschoolportal.ui.teacherpages.TeacherHomePageUI;
 import com.highschoolportal.ui.teacherpages.TeacherSubjectStudentsUI;
 import com.highschoolportal.ui.teacherpages.UploadTeachingMaterialUI;
@@ -134,16 +136,21 @@ public class App {
                  PageNames.MANAGER_PASSWORD_MANAGEMENT,
                  PageNames.MANAGER_TEACHER_MANAGEMENT,
                  PageNames.CREATE_STUDENT,
-                 PageNames.MANAGER_STUDENT_MANAGEMENT ->
+                 PageNames.MANAGER_STUDENT_MANAGEMENT,
+                 PageNames.MANAGER_SCHOOL_MANAGEMENT,
+                 PageNames.MANAGER_SUBJECT_ACADEMICYEAR ->
                     currentRole == Credentials.Role.Manager;
 
             case PageNames.TEACHER_HOMEPAGE,
                  PageNames.TEACHER_SUBJECT_STUDENTS,
-                 PageNames.TEACHER_UPLOAD_TEACHING_MATERIAL ->
+                 PageNames.TEACHER_UPLOAD_TEACHING_MATERIAL,
+                 PageNames.TEACHER_ATTENDANCE ->
                     currentRole == Credentials.Role.Teacher;
 
             case PageNames.STUDENT_HOMEPAGE,
-                 PageNames.STUDENT_TEACHING_MATERIALS ->
+                 PageNames.STUDENT_TEACHING_MATERIALS,
+                 PageNames.STUDENT_CURRICULUM,
+                 PageNames.STUDENT_ATTENDANCE ->
                     currentRole == Credentials.Role.Student;
 
             default -> true;
@@ -195,11 +202,13 @@ public class App {
 
         // Teacher Pages
         innerContainer.add(new TeacherHomePageUI(this), PageNames.TEACHER_HOMEPAGE);
+        innerContainer.add(new TeacherAttendanceUI(this), PageNames.TEACHER_ATTENDANCE);
         innerContainer.add(new TeacherSubjectStudentsUI(this), PageNames.TEACHER_SUBJECT_STUDENTS);
         innerContainer.add(new UploadTeachingMaterialUI(this), PageNames.TEACHER_UPLOAD_TEACHING_MATERIAL);
 
         // Student Pages
         innerContainer.add(new StudentHomePageUI(this), PageNames.STUDENT_HOMEPAGE);
+        innerContainer.add(new StudentAttendanceUI(this), PageNames.STUDENT_ATTENDANCE);
         innerContainer.add(new StudentCurriculumUI(this), PageNames.STUDENT_CURRICULUM);
         innerContainer.add(new TeachingMaterialsUI(this), PageNames.STUDENT_TEACHING_MATERIALS);
     }
