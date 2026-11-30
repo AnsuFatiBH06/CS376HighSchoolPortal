@@ -28,7 +28,11 @@ public class ManagerHomePageUI extends JPanel {
         private JButton academicYearButton;
         private JButton subjectManagementButton;
         private JButton subjectAcademicYearManagementButton;
+        private JButton teacherManagementButton;
+        private JButton studentManagementButton;
+        private JButton studentCreationButton;
         private JButton passwordRequestsButton;
+        private JButton managerPasswordResetButton;
         private JButton superManagerButton;
         private JButton logoutButton;
         private JButton deleteSchoolButton;
@@ -52,7 +56,7 @@ public class ManagerHomePageUI extends JPanel {
                 setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
 
                 JPanel up = new JPanel(new BorderLayout());
-                JLabel heading = new JLabel("School Manager HomePage");
+                JLabel heading = new JLabel("School Manager Homepage");
                 heading.setFont(heading.getFont().deriveFont(22f));
                 up.add(heading, BorderLayout.CENTER);
                 add(up, BorderLayout.NORTH);
@@ -99,9 +103,12 @@ public class ManagerHomePageUI extends JPanel {
                 subjectManagementButton = new JButton("Subject Management");
                 subjectAcademicYearManagementButton = new JButton("Assign Subject to AcadYear");
 
-                JButton teacherManagementButton = new JButton("Teacher Management");
+                teacherManagementButton = new JButton("Teacher Management");
+                studentManagementButton = new JButton("Student Management");
+                studentCreationButton = new JButton("Create Student");
 
                 passwordRequestsButton = new JButton("Password Reset Requests");
+                managerPasswordResetButton = new JButton("Reset your password");
 
                 deleteSchoolButton = new JButton("Delete My School");
                 deleteSchoolButton.setBackground(new Color(220, 70, 70));
@@ -116,7 +123,10 @@ public class ManagerHomePageUI extends JPanel {
                 pages.add(subjectManagementButton);
                 pages.add(subjectAcademicYearManagementButton);
                 pages.add(teacherManagementButton);
+                pages.add(studentManagementButton);
+                pages.add(studentCreationButton);
                 pages.add(passwordRequestsButton);
+                pages.add(managerPasswordResetButton);
                 pages.add(deleteSchoolButton);
                 pages.add(logoutButton);
 
@@ -135,8 +145,14 @@ public class ManagerHomePageUI extends JPanel {
 
                 passwordRequestsButton
                                 .addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_MANAGEMENT));
+                
+                managerPasswordResetButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_RESET_REQUEST));
 
-                teacherManagementButton.addActionListener(event -> app.showPage(PageNames.MANAGER_TEACHER_MANAGEMENT));
+                teacherManagementButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_TEACHER_MANAGEMENT));
+
+                studentManagementButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_STUDENT_MANAGEMENT));
+
+                studentCreationButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_CREATE_STUDENT));
 
                 deleteSchoolButton.addActionListener(event -> deleteMySchool());
 

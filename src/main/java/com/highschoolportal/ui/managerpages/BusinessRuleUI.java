@@ -1,4 +1,3 @@
-
 package com.highschoolportal.ui.managerpages;
 
 import com.highschoolportal.app.App;
@@ -16,10 +15,14 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
+
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -63,6 +66,13 @@ public class BusinessRuleUI extends JPanel {
 
     public BusinessRuleUI(App app) {
         this(app, new BusinessRuleService());
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshAcademicYears();
+            }
+        });
     }
 
     BusinessRuleUI(App app, BusinessRuleService businessRuleService) {
@@ -70,7 +80,13 @@ public class BusinessRuleUI extends JPanel {
         this.businessRuleService = businessRuleService;
 
         initializeComponents();
-        refreshAcademicYears();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshAcademicYears();
+            }
+        });
     }
 
     private void initializeComponents() {
@@ -146,8 +162,10 @@ public class BusinessRuleUI extends JPanel {
         JPanel bottom = new JPanel(new BorderLayout());
 
         JButton backButton = new JButton("Back to Manager Home");
+        JButton refreshYearsButton = new JButton("Refresh Academic Years");
 
         bottom.add(backButton, BorderLayout.WEST);
+        bottom.add(refreshYearsButton, BorderLayout.EAST);
 
         add(bottom, BorderLayout.SOUTH);
 
@@ -156,6 +174,7 @@ public class BusinessRuleUI extends JPanel {
         endButton.addActionListener(event -> endSelectedAcademicYear());
         clearButton.addActionListener(event -> clearForm());
         backButton.addActionListener(event -> app.goBack());
+        refreshYearsButton.addActionListener(event -> refreshAcademicYears());
 
         academicYearsTable.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {

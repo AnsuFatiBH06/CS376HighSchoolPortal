@@ -4,6 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import java.sql.SQLException;
 import java.util.List;
 
@@ -88,8 +91,14 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         this.app = app;
 
         initializeComponents();
-        refreshSubjects();
-        refreshAcademicYears();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshSubjects();
+                refreshAcademicYears();
+            }
+        });
     }
 
     private void initializeComponents() {
@@ -133,7 +142,7 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         add(split, BorderLayout.CENTER);
 
         JPanel down = new JPanel(new BorderLayout());
-        JButton backButton = new JButton("Back");
+        JButton backButton = new JButton("Back to Homepage");
         JButton refreshButton = new JButton("Refresh Existing Subjects");
         down.add(refreshButton, BorderLayout.EAST);
         down.add(backButton, BorderLayout.WEST);
