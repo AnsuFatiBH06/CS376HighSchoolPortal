@@ -134,7 +134,7 @@ public class App {
                  PageNames.MANAGER_SUBJECT_MANAGEMENT,
                  PageNames.MANAGER_PASSWORD_MANAGEMENT,
                  PageNames.MANAGER_TEACHER_MANAGEMENT,
-                 PageNames.CREATE_STUDENT,
+                 PageNames.MANAGER_CREATE_STUDENT,
                  PageNames.MANAGER_STUDENT_MANAGEMENT,
                  PageNames.MANAGER_SUBJECT_ACADEMICYEAR ->
                     currentRole == Credentials.Role.Manager;
@@ -186,15 +186,13 @@ public class App {
         innerContainer.add(new ManagerSubjectsUI(this), PageNames.MANAGER_SUBJECT_MANAGEMENT);
         innerContainer.add(new ManagerSubjectAcademicYearUI(this), PageNames.MANAGER_SUBJECT_ACADEMICYEAR);
         innerContainer.add(new ManagerPasswordManagementUI(this), PageNames.MANAGER_PASSWORD_MANAGEMENT);
-        innerContainer.add(new ManagerPasswordResetRequestUI(), PageNames.MANAGER_PASSWORD_RESET_REQUEST);
+        innerContainer.add(new ManagerPasswordResetRequestUI(this), PageNames.MANAGER_PASSWORD_RESET_REQUEST);
         innerContainer.add(new ManagerTeacherUI(this), PageNames.MANAGER_TEACHER_MANAGEMENT);
-        innerContainer.add(new CreateStudentUI(this), PageNames.CREATE_STUDENT);
+        innerContainer.add(new CreateStudentUI(this), PageNames.MANAGER_CREATE_STUDENT);
         innerContainer.add(new ManagerStudentManagementUI(this), PageNames.MANAGER_STUDENT_MANAGEMENT);
 
-        
-
         // Teacher and Student password pages
-        innerContainer.add(new PasswordResetRequestUI(), PageNames.PASSWORD_RESET_REQUEST);
+        innerContainer.add(new PasswordResetRequestUI(this), PageNames.PASSWORD_RESET_REQUEST);
         innerContainer.add(new UpdatePasswordUI(this), PageNames.UPDATE_PASSWORD);
 
         // Teacher Pages

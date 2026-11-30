@@ -1,5 +1,6 @@
 package com.highschoolportal.ui.managerpages;
 
+import com.highschoolportal.app.App;
 import com.highschoolportal.services.PasswordResetService;
 
 import javax.swing.*;
@@ -7,14 +8,15 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class ManagerPasswordResetRequestUI extends JPanel {
-
+    private final App app;
     private final PasswordResetService service = new PasswordResetService();
 
     private final JTextField emailField = new JTextField(25);
     private final JPasswordField newPasswordField = new JPasswordField(25);
     private final JPasswordField confirmPasswordField = new JPasswordField(25);
 
-    public ManagerPasswordResetRequestUI() {
+    public ManagerPasswordResetRequestUI(App app) {
+        this.app = app;
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(24, 28, 24, 28));
 
@@ -38,11 +40,18 @@ public class ManagerPasswordResetRequestUI extends JPanel {
 
         add(form, BorderLayout.CENTER);
 
+        JPanel bottom = new JPanel(new BorderLayout());
+
         JLabel note = new JLabel(
                 "Your request will be reviewed by a System Administrator.");
-        add(note, BorderLayout.SOUTH);
+        JButton backButton = new JButton("Back to Homepage");
+        bottom.add(backButton, BorderLayout.WEST);
+        bottom.add(note, BorderLayout.EAST);
+
+        add(bottom, BorderLayout.SOUTH);
 
         submitButton.addActionListener(event -> submitRequest());
+        backButton.addActionListener(event -> this.app.goBack());
     }
 
     private void addField(JPanel form, GridBagConstraints c,

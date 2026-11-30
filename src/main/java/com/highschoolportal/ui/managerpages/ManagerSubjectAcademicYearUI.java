@@ -142,7 +142,7 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         add(split, BorderLayout.CENTER);
 
         JPanel down = new JPanel(new BorderLayout());
-        JButton backButton = new JButton("Back");
+        JButton backButton = new JButton("Back to Homepage");
         JButton refreshButton = new JButton("Refresh Existing Subjects");
         down.add(refreshButton, BorderLayout.EAST);
         down.add(backButton, BorderLayout.WEST);

@@ -1,5 +1,6 @@
 package com.highschoolportal.ui.shared;
 
+import com.highschoolportal.app.App;
 import com.highschoolportal.services.PasswordResetService;
 
 import javax.swing.*;
@@ -7,10 +8,12 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class PasswordResetRequestUI extends JPanel {
+    private final App app;
     private final PasswordResetService service = new PasswordResetService();
     private final JTextField emailField = new JTextField(25);
 
-    public PasswordResetRequestUI() {
+    public PasswordResetRequestUI(App app) {
+        this.app = app;
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(24, 28, 24, 28));
 
@@ -32,9 +35,17 @@ public class PasswordResetRequestUI extends JPanel {
         form.add(submitButton, c);
         add(form, BorderLayout.CENTER);
 
+        JPanel bottom = new JPanel(new BorderLayout());
+
         JLabel note = new JLabel("For Teacher and Student accounts only.");
-        add(note, BorderLayout.SOUTH);
+        JButton backButton = new JButton("Back to Homepage");
+        bottom.add(backButton, BorderLayout.WEST);
+        bottom.add(note, BorderLayout.EAST);
+
+        add(bottom, BorderLayout.SOUTH);
+
         submitButton.addActionListener(event -> submitRequest());
+        backButton.addActionListener(event -> this.app.goBack());
     }
 
     private void submitRequest() {
