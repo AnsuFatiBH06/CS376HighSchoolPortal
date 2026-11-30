@@ -28,7 +28,6 @@ import com.highschoolportal.ui.managerpages.ManagerStudentManagementUI;
 import com.highschoolportal.ui.managerpages.ManagerSubjectAcademicYearUI;
 import com.highschoolportal.ui.managerpages.ManagerSubjectsUI;
 import com.highschoolportal.ui.managerpages.ManagerTeacherUI;
-import com.highschoolportal.ui.managerpages.SchoolManagementUI;
 import com.highschoolportal.ui.managerpages.SchoolSignupUI;
 import com.highschoolportal.ui.shared.LoginUI;
 import com.highschoolportal.ui.shared.PasswordResetRequestUI;
@@ -137,7 +136,6 @@ public class App {
                  PageNames.MANAGER_TEACHER_MANAGEMENT,
                  PageNames.CREATE_STUDENT,
                  PageNames.MANAGER_STUDENT_MANAGEMENT,
-                 PageNames.MANAGER_SCHOOL_MANAGEMENT,
                  PageNames.MANAGER_SUBJECT_ACADEMICYEAR ->
                     currentRole == Credentials.Role.Manager;
 
@@ -183,7 +181,6 @@ public class App {
 
         // Manager Pages
         innerContainer.add(new ManagerHomePageUI(this), PageNames.MANAGER_HOMEPAGE);
-        innerContainer.add(new SchoolManagementUI(this), PageNames.MANAGER_SCHOOL_MANAGEMENT);
         innerContainer.add(new SchoolSignupUI(this), PageNames.MANAGER_SCHOOL_SIGNUP);
         innerContainer.add(new BusinessRuleUI(this), PageNames.MANAGER_ACADEMIC_YEAR_MANAGEMENT);
         innerContainer.add(new ManagerSubjectsUI(this), PageNames.MANAGER_SUBJECT_MANAGEMENT);
