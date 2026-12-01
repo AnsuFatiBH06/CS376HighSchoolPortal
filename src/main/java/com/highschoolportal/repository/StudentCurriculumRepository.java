@@ -1,31 +1,527 @@
 package com.highschoolportal.repository;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+
+import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.Subject;
 
 public class StudentCurriculumRepository {
+
+    @FunctionalInterface
+    public interface ConnectionProvider {
+        Connection open() throws SQLException;
+    }
+
+    private final ConnectionProvider connections;
+
+    public record CurriculumInfo(
+            String academicYearName,
+            int minOptionalSubjects,
+            int maxOptionalSubjects,
+            boolean ended,
+            boolean complete) {
+    }
+
     public StudentCurriculumRepository() {
-
+        this(() -> MySQLConnect.getInstance().getConnection());
     }
 
-    public List<Subject> getAvailableOptionals(int studentID) throws SQLException {
-        return null;
+    public StudentCurriculumRepository(ConnectionProvider connections) {
+        this.connections = java.util.Objects.requireNonNull(connections);
     }
 
-    public List<Subject> getCoreSubjects(int studentID) throws SQLException {
-        return null;
+    // Retrieves the academic-year requirements for the student's enrolment.
+    public CurriculumInfo getCurriculumInfo(
+            int studentID,
+            int academicYearID) throws SQLException {
+
+        String sql = """
+                SELECT
+                    ay.Name,
+                    ay.MinOptionalSubjects,
+                    ay.MaxOptionalSubjects,
+                    ay.IsEnded,
+                    say.IsCurriculumComplete
+                FROM StudentAcademicYear say
+                JOIN Student st
+                    ON st.StudentID = say.StudentID
+                JOIN AcademicYear ay
+                    ON ay.AcademicYearID = say.AcademicYearID
+                AND ay.SchoolID = st.SchoolID
+                WHERE say.StudentID = ?
+                AND say.AcademicYearID = ?
+                """;
+
+        try (Connection connection = connections.open();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, studentID);
+            statement.setInt(2, academicYearID);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (!result.next()) {
+                    throw new SQLException(
+                            "You are not enrolled in the selected academic year.");
+                }
+
+                int minimum = result.getInt("MinOptionalSubjects");
+
+                if (result.wasNull()) {
+                    throw new SQLException(
+                            "The minimum optional-subject requirement is not configured.");
+                }
+
+                int maximum = result.getInt("MaxOptionalSubjects");
+
+                if (result.wasNull()) {
+                    throw new SQLException(
+                            "The maximum optional-subject requirement is not configured.");
+                }
+
+                validateOptionalSubjectRequirements(minimum, maximum);
+
+                return new CurriculumInfo(
+                        result.getString("Name"),
+                        minimum,
+                        maximum,
+                        result.getBoolean("IsEnded"),
+                        result.getBoolean("IsCurriculumComplete"));
+            }
+        }
     }
 
-    public List<Subject> getSelectedSubjects(int studentID) throws SQLException {
-        return null;
+    // Retrieves the core subjects assigned to the student's academic year.
+    public List<Subject> getCoreSubjects(
+            int studentID,
+            int academicYearID) throws SQLException {
+
+        String sql = """
+                SELECT
+                    s.SubjectID,
+                    s.Name,
+                    s.Code,
+                    s.SchoolID
+                FROM StudentAcademicYear enrol
+                JOIN Student st
+                    ON st.StudentID = enrol.StudentID
+                JOIN AcademicYear ay
+                    ON ay.AcademicYearID = enrol.AcademicYearID
+                  AND ay.SchoolID = st.SchoolID
+                JOIN Details d
+                    ON d.StudentAcademicYearID = enrol.StudentAcademicYearID
+                JOIN SubjectAcademicYear offering
+                    ON offering.SubjectAcademicYearID = d.SubjectAcademicYearID
+                JOIN Subject s
+                    ON s.SubjectID = offering.SubjectID
+                WHERE enrol.StudentID = ?
+                  AND s.SchoolID = st.SchoolID
+                  AND enrol.AcademicYearID = ?
+                  AND offering.AcademicYearID = enrol.AcademicYearID
+                  AND offering.IsCore = TRUE
+                ORDER BY s.Code
+                """;
+
+        return getSubjects(sql, studentID, academicYearID);
     }
 
-    // public boolean confirmCurriculum(int studentID) throws SQLException {
+    // Retrieves optional subjects already saved in the student's curriculum.
+    public List<Subject> getSelectedSubjects(
+            int studentID,
+            int academicYearID) throws SQLException {
 
-    // }
+        String sql = """
+                SELECT
+                    s.SubjectID,
+                    s.Name,
+                    s.Code,
+                    s.SchoolID
+                FROM StudentAcademicYear enrol
+                JOIN Student st
+                    ON st.StudentID = enrol.StudentID
+                JOIN AcademicYear ay
+                    ON ay.AcademicYearID = enrol.AcademicYearID
+                  AND ay.SchoolID = st.SchoolID
+                JOIN Details d
+                    ON d.StudentAcademicYearID = enrol.StudentAcademicYearID
+                JOIN SubjectAcademicYear offering
+                    ON offering.SubjectAcademicYearID = d.SubjectAcademicYearID
+                JOIN Subject s
+                    ON s.SubjectID = offering.SubjectID
+                WHERE enrol.StudentID = ?
+                  AND s.SchoolID = st.SchoolID
+                  AND enrol.AcademicYearID = ?
+                  AND offering.AcademicYearID = enrol.AcademicYearID
+                  AND offering.IsCore = FALSE
+                ORDER BY s.Code
+                """;
 
-    // public boolean getIsCurriculumComplete(int studentID) throws SQLException {
+        return getSubjects(sql, studentID, academicYearID);
+    }
 
-    // }
+    // Retrieves optional subjects that the student has not selected yet.
+    // Completed or ended academic years cannot receive additional selections.
+    public List<Subject> getAvailableOptionals(
+            int studentID,
+            int academicYearID) throws SQLException {
+
+        String sql = """
+                SELECT
+                    s.SubjectID,
+                    s.Name,
+                    s.Code,
+                    s.SchoolID
+                FROM StudentAcademicYear enrol
+                JOIN Student st
+                    ON st.StudentID = enrol.StudentID
+                JOIN AcademicYear ay
+                    ON ay.AcademicYearID = enrol.AcademicYearID
+                JOIN SubjectAcademicYear offering
+                    ON offering.AcademicYearID = enrol.AcademicYearID
+                JOIN Subject s
+                    ON s.SubjectID = offering.SubjectID
+                WHERE enrol.StudentID = ?
+                  AND enrol.AcademicYearID = ?
+                  AND offering.IsCore = FALSE
+                  AND ay.IsEnded = FALSE
+                  AND enrol.IsCurriculumComplete = FALSE
+                  AND s.SchoolID = st.SchoolID
+                  AND ay.SchoolID = st.SchoolID
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM Details d
+                      WHERE d.StudentAcademicYearID =
+                            enrol.StudentAcademicYearID
+                        AND d.SubjectAcademicYearID =
+                            offering.SubjectAcademicYearID
+                  )
+                ORDER BY s.Code
+                """;
+
+        return getSubjects(sql, studentID, academicYearID);
+    }
+
+    // Executes a subject query and converts its results into Subject objects.
+    private List<Subject> getSubjects(
+            String sql,
+            int studentID,
+            int academicYearID) throws SQLException {
+
+        List<Subject> subjects = new ArrayList<>();
+
+        try (Connection connection = connections.open();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, studentID);
+            statement.setInt(2, academicYearID);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                while (result.next()) {
+                    subjects.add(new Subject(
+                            result.getInt("SubjectID"),
+                            result.getString("Name"),
+                            result.getString("Code"),
+                            result.getInt("SchoolID")));
+                }
+            }
+        }
+
+        return subjects;
+    }
+
+    // Saves optional subjects and confirms the curriculum atomically.
+    public boolean confirmCurriculum(
+            int studentID,
+            int academicYearID,
+            List<Integer> selectedSubjectIDs) throws SQLException {
+
+        if (studentID <= 0 || academicYearID <= 0) {
+            throw new IllegalArgumentException(
+                    "A valid student and academic year are required.");
+        }
+
+        if (selectedSubjectIDs == null) {
+            throw new IllegalArgumentException(
+                    "A subject selection is required.");
+        }
+
+        Set<Integer> uniqueSubjectIDs = new LinkedHashSet<>(selectedSubjectIDs);
+
+        if (uniqueSubjectIDs.size() != selectedSubjectIDs.size()) {
+            throw new IllegalArgumentException(
+                    "The same subject cannot be selected more than once.");
+        }
+
+        for (int subjectID : uniqueSubjectIDs) {
+            if (subjectID <= 0) {
+                throw new IllegalArgumentException(
+                        "An invalid subject was selected.");
+            }
+        }
+
+        try (Connection connection = connections.open()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                int studentAcademicYearID;
+                int schoolID;
+                String studentName;
+                String academicYearName;
+                int minimum;
+                int maximum;
+                boolean ended;
+                boolean complete;
+
+                // Lock the student's enrolment while confirming the curriculum.
+                String enrolmentSQL = """
+                        SELECT
+                            enrol.StudentAcademicYearID,
+                            st.SchoolID,
+                            CONCAT(st.FName, ' ', st.LName) AS StudentName,
+                            ay.Name AS AcademicYearName,
+                            ay.MinOptionalSubjects,
+                            ay.MaxOptionalSubjects,
+                            ay.IsEnded,
+                            enrol.IsCurriculumComplete
+                        FROM StudentAcademicYear enrol
+                        JOIN Student st
+                            ON st.StudentID = enrol.StudentID
+                        JOIN AcademicYear ay
+                            ON ay.AcademicYearID = enrol.AcademicYearID
+                        WHERE enrol.StudentID = ?
+                          AND enrol.AcademicYearID = ?
+                          AND ay.SchoolID = st.SchoolID
+                        FOR UPDATE
+                        """;
+
+                try (PreparedStatement statement = connection.prepareStatement(enrolmentSQL)) {
+
+                    statement.setInt(1, studentID);
+                    statement.setInt(2, academicYearID);
+
+                    try (ResultSet result = statement.executeQuery()) {
+
+                        if (!result.next()) {
+                            throw new SQLException(
+                                    "You are not enrolled in the selected academic year.");
+                        }
+
+                        studentAcademicYearID = result.getInt("StudentAcademicYearID");
+
+                        schoolID = result.getInt("SchoolID");
+                        studentName = result.getString("StudentName");
+                        academicYearName = result.getString("AcademicYearName");
+
+                        minimum = result.getInt("MinOptionalSubjects");
+
+                        if (result.wasNull()) {
+                            throw new SQLException(
+                                    "The minimum optional-subject requirement is not configured.");
+                        }
+
+                        maximum = result.getInt("MaxOptionalSubjects");
+
+                        if (result.wasNull()) {
+                            throw new SQLException(
+                                    "The maximum optional-subject requirement is not configured.");
+                        }
+
+                        validateOptionalSubjectRequirements(minimum, maximum);
+
+                        ended = result.getBoolean("IsEnded");
+                        complete = result.getBoolean("IsCurriculumComplete");
+                    }
+                }
+
+                if (ended) {
+                    throw new IllegalStateException(
+                            "This academic year has ended.");
+                }
+
+                if (complete) {
+                    throw new IllegalStateException(
+                            "Your curriculum has already been confirmed.");
+                }
+
+                // Count the optional subjects that are already saved.
+                String countSQL = """
+                        SELECT COUNT(*)
+                        FROM Details d
+                        JOIN SubjectAcademicYear offering
+                            ON offering.SubjectAcademicYearID =
+                               d.SubjectAcademicYearID
+                        WHERE d.StudentAcademicYearID = ?
+                          AND offering.IsCore = FALSE
+                          AND offering.AcademicYearID = ?
+                        """;
+
+                int existingCount;
+
+                try (PreparedStatement statement = connection.prepareStatement(countSQL)) {
+
+                    statement.setInt(1, studentAcademicYearID);
+                    statement.setInt(2, academicYearID);
+
+                    try (ResultSet result = statement.executeQuery()) {
+                        result.next();
+                        existingCount = result.getInt(1);
+                    }
+                }
+
+                int totalCount = existingCount + uniqueSubjectIDs.size();
+
+                if (totalCount < minimum) {
+                    throw new IllegalArgumentException(
+                            "You must select at least "
+                                    + minimum + " optional subjects.");
+                }
+
+                if (totalCount > maximum) {
+                    throw new IllegalArgumentException(
+                            "You can select no more than "
+                                    + maximum + " optional subjects.");
+                }
+
+                // Validate and save every newly selected optional subject.
+                String subjectSQL = """
+                        SELECT
+                            offering.SubjectAcademicYearID,
+                            s.Name
+                        FROM SubjectAcademicYear offering
+                        JOIN Subject s
+                            ON s.SubjectID = offering.SubjectID
+                        WHERE offering.SubjectID = ?
+                          AND offering.AcademicYearID = ?
+                          AND offering.IsCore = FALSE
+                          AND s.SchoolID = ?
+                        FOR UPDATE
+                        """;
+
+                String insertSQL = """
+                        INSERT INTO Details
+                        (
+                            StudentAcademicYearID,
+                            SubjectAcademicYearID,
+                            StudentNameSnapshot,
+                            TeacherNameSnapshot,
+                            SubjectNameSnapshot,
+                            AcademicYearNameSnapshot,
+                            AttendancePercentage,
+                            FinalMark,
+                            ResultStatus,
+                            IsFrozen
+                        )
+                        VALUES (?, ?, ?, NULL, ?, ?, NULL, NULL, 'Incomplete', FALSE)
+                        """;
+
+                for (int subjectID : uniqueSubjectIDs) {
+
+                    int offeringID;
+                    String subjectName;
+
+                    try (PreparedStatement statement = connection.prepareStatement(subjectSQL)) {
+
+                        statement.setInt(1, subjectID);
+                        statement.setInt(2, academicYearID);
+                        statement.setInt(3, schoolID);
+
+                        try (ResultSet result = statement.executeQuery()) {
+
+                            if (!result.next()) {
+                                throw new IllegalArgumentException(
+                                        "One of the selected subjects is not an available optional subject.");
+                            }
+
+                            offeringID = result.getInt("SubjectAcademicYearID");
+
+                            subjectName = result.getString("Name");
+                        }
+                    }
+
+                    // Prevent saving an optional subject that was already selected.
+                    String duplicateSQL = """
+                            SELECT 1
+                            FROM Details
+                            WHERE StudentAcademicYearID = ?
+                              AND SubjectAcademicYearID = ?
+                            """;
+
+                    try (PreparedStatement statement = connection.prepareStatement(duplicateSQL)) {
+
+                        statement.setInt(1, studentAcademicYearID);
+                        statement.setInt(2, offeringID);
+
+                        try (ResultSet result = statement.executeQuery()) {
+                            if (result.next()) {
+                                throw new IllegalArgumentException(
+                                        "A selected subject is already in your curriculum.");
+                            }
+                        }
+                    }
+
+                    try (PreparedStatement statement = connection.prepareStatement(insertSQL)) {
+
+                        statement.setInt(1, studentAcademicYearID);
+                        statement.setInt(2, offeringID);
+                        statement.setString(3, studentName);
+                        statement.setString(4, subjectName);
+                        statement.setString(5, academicYearName);
+
+                        statement.executeUpdate();
+                    }
+                }
+
+                // Mark the curriculum as complete without changing qualification status.
+                String updateSQL = """
+                        UPDATE StudentAcademicYear
+                        SET IsCurriculumComplete = TRUE
+                        WHERE StudentAcademicYearID = ?
+                        """;
+
+                try (PreparedStatement statement = connection.prepareStatement(updateSQL)) {
+
+                    statement.setInt(1, studentAcademicYearID);
+
+                    if (statement.executeUpdate() != 1) {
+                        throw new SQLException(
+                                "The curriculum completion status could not be saved.");
+                    }
+                }
+
+                connection.commit();
+                return true;
+
+            } catch (SQLException | RuntimeException | Error exception) {
+
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    exception.addSuppressed(rollbackException);
+                }
+
+                throw exception;
+
+            }
+        }
+    }
+
+    private static void validateOptionalSubjectRequirements(
+            int minimum,
+            int maximum) throws SQLException {
+
+        if (minimum < 0 || maximum < 0 || minimum > maximum) {
+            throw new SQLException(
+                    "The academic year's optional-subject requirements are invalid.");
+        }
+    }
 }

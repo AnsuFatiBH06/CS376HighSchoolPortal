@@ -1,587 +1,733 @@
 package com.highschoolportal.ui.studentpages;
 
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JLabel;
-import javax.swing.JButton;
-import javax.swing.JTable;
-import javax.swing.JTabbedPane;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-
+import java.awt.*;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
-
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import javax.swing.DefaultListModel;
+import java.util.Map;
 
 import com.highschoolportal.app.App;
-import com.highschoolportal.model.Subject;
 import com.highschoolportal.model.Student;
+import com.highschoolportal.model.Subject;
+import com.highschoolportal.repository.StudentCurriculumRepository;
 import com.highschoolportal.services.StudentCurriculumService;
+import com.highschoolportal.services.StudentManagementService;
 
 public class StudentCurriculumUI extends JPanel {
 
-    private final App app;
-    private final StudentCurriculumService curriculumService;
-
-    private JTabbedPane tabs;
-    private JTable availableTable;
-    private DefaultTableModel availableModel;
-    private JList<String> selectedList;
-    private DefaultListModel<String> selectedListModel;
-    private JLabel selectionCountLabel;
-    private JButton addButton;
-    private JButton removeButton;
-    private JButton confirmButton;
-    private JButton backButton;
-
-    private JTable coreSubjectsTable;
-    private JTable selectedSubjectsTable;
-    private DefaultTableModel coreModel;
-    private DefaultTableModel selectedModel;
-
-    public StudentCurriculumUI(App app) {
-        this.app = app;
-        this.curriculumService = new StudentCurriculumService();
-
-        initializeComponents();
-        refreshCurriculumTab();
-        refreshSelectionTab();
-    }
-
-    private void initializeComponents() {
-        setLayout(
-                new BorderLayout(
-                        10,
-                        10
-                )
-        );
-
-        //----------------------------------
-        // TOP BAR
-        //----------------------------------
-
-        JPanel top =
-                new JPanel(
-                        new BorderLayout()
-                );
-
-        backButton =
-                new JButton("Back to Homepage");
-
-        confirmButton =
-                new JButton(
-                        "Confirm Selection"
-                );
-
-        top.add(
-                backButton,
-                BorderLayout.WEST
-        );
-
-        top.add(
-                confirmButton,
-                BorderLayout.EAST
-        );
-
-        add(
-                top,
-                BorderLayout.NORTH
-        );
-
-        //----------------------------------
-        // TABS
-        //----------------------------------
-
-        tabs =
-                new JTabbedPane();
-
-        tabs.addTab(
-                "Current Curriculum",
-                createCurriculumTab()
-        );
-
-        tabs.addTab(
-                "Subject Selection",
-                createSelectionTab()
-        );
-
-        tabs.addChangeListener(e -> {
-            int selected =
-                    tabs.getSelectedIndex();
-
-            if(selected == 0) {
-
-                refreshCurriculumTab();
-
-            }
-            else {
-
-                refreshSelectionTab();
-
-            }
-
-        });
+        private final App app;
+        private final StudentCurriculumService curriculumService;
+        private final StudentManagementService studentManagementService;
 
-        add(
-                tabs,
-                BorderLayout.CENTER
-        );
-    }
+        private JComboBox<AcademicYearOption> academicYearCombo;
+        private JLabel yearLabel;
+        private JLabel selectionCountLabel;
+        private JLabel selectionStatusLabel;
 
-    private JPanel createSelectionTab() {
-        JPanel panel =
-                new JPanel();
+        private JTabbedPane tabs;
 
-        panel.setLayout(
-                new BoxLayout(
-                        panel,
-                        BoxLayout.Y_AXIS
-                )
-        );
+        private JTable availableTable;
+        private DefaultTableModel availableModel;
+        private List<Subject> availableSubjects = new ArrayList<>();
 
-        //----------------------------------
-        // Selection Counter
-        //----------------------------------
-
-        selectionCountLabel =
-                new JLabel(
-                        "Current Selection: 0 / 3"
-                );
+        private JList<Subject> selectedList;
+        private DefaultListModel<Subject> selectedListModel;
 
-        panel.add(
-                selectionCountLabel
-        );
+        private JButton addButton;
+        private JButton removeButton;
+        private JButton confirmButton;
+        private JButton backButton;
 
-        panel.add(
-                Box.createVerticalStrut(10)
-        );
+        private JTable coreSubjectsTable;
+        private JTable selectedSubjectsTable;
 
-        //----------------------------------
-        // Available Subjects Table
-        //----------------------------------
-
-        availableModel =
-                new DefaultTableModel(
-
-                        new Object[]{
+        private DefaultTableModel coreModel;
+        private DefaultTableModel selectedModel;
 
-                                "Code",
-
-                                "Subject"
+        private int studentID;
+        private int selectedAcademicYearID;
 
-                        },
-
-                        0
+        private int minimumOptionalSubjects;
+        private int maximumOptionalSubjects;
 
-                );
-
-        availableTable =
-                new JTable(
-                        availableModel
-                );
-
-        JScrollPane availableScroll =
-                new JScrollPane(
-                        availableTable
-                );
+        private int existingOptionalCount;
 
-        availableScroll.setBorder(
-                BorderFactory.createTitledBorder(
-                        "Available Subjects"
-                )
-        );
+        private boolean curriculumComplete;
+        private boolean academicYearEnded;
 
-        panel.add(
-                availableScroll
-        );
-
-        panel.add(
-                Box.createVerticalStrut(10)
-        );
-
-        //----------------------------------
-        // Add Button
-        //----------------------------------
-
-        addButton =
-                new JButton(
-                        "Add Subject"
-                );
-
-        addButton.setAlignmentX(
-                Component.CENTER_ALIGNMENT
-        );
+        public StudentCurriculumUI(App app) {
 
-        panel.add(
-                addButton
-        );
+                this.app = app;
+                this.curriculumService = new StudentCurriculumService();
+                this.studentManagementService = new StudentManagementService();
 
-        panel.add(
-                Box.createVerticalStrut(10)
-        );
+                if (!(app.getCurrentUser() instanceof Student student)) {
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "A logged-in student is required to view the curriculum.");
+                        return;
+                }
 
-        //----------------------------------
-        // Selected Subjects List
-        //----------------------------------
+                studentID = student.getUserID();
 
-        selectedListModel =
-                new DefaultListModel<>();
-
-        selectedList =
-                new JList<>(
-                        selectedListModel
-                );
-
-        JScrollPane selectedScroll =
-                new JScrollPane(
-                        selectedList
-                );
-
-        selectedScroll.setBorder(
-                BorderFactory.createTitledBorder(
-                        "Selected Subjects"
-                )
-        );
-
-        panel.add(
-                selectedScroll
-        );
-
-        panel.add(
-                Box.createVerticalStrut(10)
-        );
-
-        //----------------------------------
-        // Remove Button
-        //----------------------------------
-
-        removeButton =
-                new JButton(
-                        "Remove Subject"
-                );
-
-        removeButton.setAlignmentX(
-                Component.CENTER_ALIGNMENT
-        );
-
-        panel.add(
-                removeButton
-        );
-
-        //----------------------------------
-        // Listeners
-        //----------------------------------
-
-        addButton.addActionListener(
-                e -> handleAdd()
-        );
-
-        removeButton.addActionListener(
-                e -> handleRemove()
-        );
-
-        return panel;
-    }
-
-    private JPanel createCurriculumTab() {
-
-        JPanel panel =
-                new JPanel();
-
-        panel.setLayout(
-                new BoxLayout(
-                        panel,
-                        BoxLayout.Y_AXIS
-                )
-        );
-
-        //----------------------------------
-        // Academic Year Label
-        //----------------------------------
-
-        JLabel yearLabel =
-                new JLabel(
-                        "Academic Year: "
-                );
-
-        yearLabel.setAlignmentX(
-                Component.LEFT_ALIGNMENT
-        );
-
-        panel.add(yearLabel);
-
-        panel.add(
-                Box.createVerticalStrut(10)
-        );
-
-        //----------------------------------
-        // Core Subjects Table
-        //----------------------------------
-
-        coreModel =
-                new DefaultTableModel(
-
-                        new Object[]{
-
-                                "Code",
-
-                                "Subject"
-
-                        },
-
-                        0
-
-                );
-
-        coreSubjectsTable =
-                new JTable(
-                        coreModel
-                );
-
-        JScrollPane coreScroll =
-                new JScrollPane(
-                        coreSubjectsTable
-                );
-
-        coreScroll.setBorder(
-
-                BorderFactory
-                        .createTitledBorder(
-                                "Core Subjects"
-                        )
-
-        );
-
-        panel.add(coreScroll);
-
-        panel.add(
-                Box.createVerticalStrut(15)
-        );
-
-        //----------------------------------
-        // Selected Optional Subjects
-        //----------------------------------
-
-        selectedModel =
-                new DefaultTableModel(
-
-                        new Object[]{
-
-                                "Code",
-
-                                "Subject"
-
-                        },
-
-                        0
-
-                );
-
-        selectedSubjectsTable =
-                new JTable(
-                        selectedModel
-                );
-
-        JScrollPane selectedScroll =
-                new JScrollPane(
-                        selectedSubjectsTable
-                );
-
-        selectedScroll.setBorder(
-
-                BorderFactory
-                        .createTitledBorder(
-                                "Selected Optional Subjects"
-                        )
-
-        );
-
-        panel.add(selectedScroll);
-
-        return panel;
-    }
-
-    private void handleAdd() {
-
-        int row =
-                availableTable
-                        .getSelectedRow();
-
-        if(row < 0)
-            return;
-
-        String code =
-                (String)
-                        availableModel
-                                .getValueAt(
-                                        row,
-                                        0
-                                );
-
-        String name =
-                (String)
-                        availableModel
-                                .getValueAt(
-                                        row,
-                                        1
-                                );
-
-        String subjectText =
-                code
-                + " - "
-                + name;
-
-        if(selectedListModel
-                .contains(
-                        subjectText
-                ))
-            return;
-
-        selectedListModel
-                .addElement(
-                        subjectText
-                );
-
-        updateCounter();
-    }
-
-    private void handleRemove() {
-
-        String selected =
-                selectedList
-                        .getSelectedValue();
-
-        if(selected == null)
-            return;
-
-        selectedListModel
-                .removeElement(
-                        selected
-                );
-
-        updateCounter();
-    }
-
-    private void updateCounter() {
-
-        int selectedCount =
-                selectedListModel.size();
-
-        selectionCountLabel.setText(
-
-                "Current Selection: "
-
-                + selectedCount
-
-                + " / 3"
-
-        );
-    }
-
-    private void refreshSelectionTab() {
-
-        Student student = (Student) app.getCurrentUser();
-        if (student == null) {
-        // JOptionPane.showMessageDialog(this, "You need to be signed in as a student first.");
-        return;
+                initializeComponents();
+                loadAcademicYears();
         }
 
-        int studentID = student.getUserID();
+        private void initializeComponents() {
 
-        availableModel.setRowCount(0);
+                setLayout(new BorderLayout(10, 10));
 
-        List<Subject> subjects =
-                curriculumService
-                        .getAvailableOptionals(
-                                studentID
-                        );
+                // ----------------------------------
+                // TOP BAR
+                // ----------------------------------
 
-        for(Subject subject : subjects) {
+                JPanel top = new JPanel(new BorderLayout(10, 10));
 
-            availableModel.addRow(
+                backButton = new JButton("Back to Homepage");
+                confirmButton = new JButton("Confirm Selection");
 
-                    new Object[]{
+                JPanel yearPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
-                            subject.getSubjectCode(),
+                yearPanel.add(new JLabel("Academic Year:"));
 
-                            subject.getSubjectName()
+                academicYearCombo = new JComboBox<>();
+                academicYearCombo.setPreferredSize(new Dimension(180, 28));
 
-                    }
+                yearPanel.add(academicYearCombo);
 
-            );
-        }
-    }
+                top.add(backButton, BorderLayout.WEST);
+                top.add(yearPanel, BorderLayout.CENTER);
+                top.add(confirmButton, BorderLayout.EAST);
 
-    private void refreshCurriculumTab() {
+                add(top, BorderLayout.NORTH);
 
-        Student student = (Student) app.getCurrentUser();
-        if (student == null) {
-        // JOptionPane.showMessageDialog(this, "You need to be signed in as a student first.");
-        return;
-        }
+                // ----------------------------------
+                // TABS
+                // ----------------------------------
 
-        int studentID = student.getUserID();
+                tabs = new JTabbedPane();
 
-        coreModel.setRowCount(0);
+                tabs.addTab("Current Curriculum", createCurriculumTab());
+                tabs.addTab("Subject Selection", createSelectionTab());
 
-        selectedModel.setRowCount(0);
+                add(tabs, BorderLayout.CENTER);
 
-        //----------------------------------
-        // Core Subjects
-        //----------------------------------
+                // ----------------------------------
+                // LISTENERS
+                // ----------------------------------
 
-        List<Subject> coreSubjects =
-                curriculumService
-                        .getCoreSubjects(
-                                studentID
-                        );
+                academicYearCombo.addActionListener(e -> {
+                        refreshSelectedAcademicYear();
+                });
 
-        for(Subject subject :
-                coreSubjects) {
+                backButton.addActionListener(e -> {
+                        app.showPage(com.highschoolportal.ui.PageNames.STUDENT_HOMEPAGE);
+                });
 
-            coreModel.addRow(
-
-                    new Object[]{
-
-                            subject.getSubjectCode(),
-
-                            subject.getSubjectName()
-
-                    }
-
-            );
+                confirmButton.addActionListener(e -> handleConfirm());
         }
 
-        //----------------------------------
-        // Selected Subjects
-        //----------------------------------
+        private JPanel createSelectionTab() {
 
-        List<Subject> selectedSubjects =
-                curriculumService
-                        .getSelectedSubjects(
-                                studentID
-                        );
+                JPanel panel = new JPanel();
 
-        for(Subject subject :
-                selectedSubjects) {
+                panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
-            selectedModel.addRow(
+                // ----------------------------------
+                // Selection Information
+                // ----------------------------------
 
-                    new Object[]{
+                selectionCountLabel = new JLabel("Current Selection: 0");
 
-                            subject.getSubjectCode(),
+                selectionStatusLabel = new JLabel(" ");
 
-                            subject.getSubjectName()
+                panel.add(selectionCountLabel);
+                panel.add(Box.createVerticalStrut(5));
+                panel.add(selectionStatusLabel);
+                panel.add(Box.createVerticalStrut(10));
 
-                    }
+                // ----------------------------------
+                // Available Subjects Table
+                // ----------------------------------
 
-            );
+                availableModel = new DefaultTableModel(
+                                new Object[] { "Code", "Subject" },
+                                0) {
+                        @Override
+                        public boolean isCellEditable(int row, int column) {
+                                return false;
+                        }
+                };
+
+                availableTable = new JTable(availableModel);
+                availableTable.setSelectionMode(
+                                ListSelectionModel.SINGLE_SELECTION);
+
+                JScrollPane availableScroll = new JScrollPane(availableTable);
+
+                availableScroll.setBorder(
+                                BorderFactory.createTitledBorder("Available Optional Subjects"));
+
+                panel.add(availableScroll);
+                panel.add(Box.createVerticalStrut(10));
+
+                // ----------------------------------
+                // Add Button
+                // ----------------------------------
+
+                addButton = new JButton("Add Subject");
+
+                addButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+                panel.add(addButton);
+                panel.add(Box.createVerticalStrut(10));
+
+                // ----------------------------------
+                // Pending Selection List
+                // ----------------------------------
+
+                selectedListModel = new DefaultListModel<>();
+
+                selectedList = new JList<>(selectedListModel);
+
+                selectedList.setSelectionMode(
+                                ListSelectionModel.SINGLE_SELECTION);
+
+                selectedList.setCellRenderer(new DefaultListCellRenderer() {
+
+                        @Override
+                        public Component getListCellRendererComponent(
+                                        JList<?> list,
+                                        Object value,
+                                        int index,
+                                        boolean isSelected,
+                                        boolean cellHasFocus) {
+
+                                JLabel label = (JLabel) super.getListCellRendererComponent(
+                                                list,
+                                                value,
+                                                index,
+                                                isSelected,
+                                                cellHasFocus);
+
+                                if (value instanceof Subject subject) {
+                                        label.setText(
+                                                        subject.getSubjectCode()
+                                                                        + " - "
+                                                                        + subject.getSubjectName());
+                                }
+
+                                return label;
+                        }
+                });
+
+                JScrollPane selectedScroll = new JScrollPane(selectedList);
+
+                selectedScroll.setBorder(
+                                BorderFactory.createTitledBorder("Pending Subject Selections"));
+
+                panel.add(selectedScroll);
+                panel.add(Box.createVerticalStrut(10));
+
+                // ----------------------------------
+                // Remove Button
+                // ----------------------------------
+
+                removeButton = new JButton("Remove Subject");
+
+                removeButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+                panel.add(removeButton);
+
+                // ----------------------------------
+                // Listeners
+                // ----------------------------------
+
+                addButton.addActionListener(e -> handleAdd());
+
+                removeButton.addActionListener(e -> handleRemove());
+
+                return panel;
         }
-    }
+
+        private JPanel createCurriculumTab() {
+
+                JPanel panel = new JPanel();
+
+                panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+                // ----------------------------------
+                // Academic Year Information
+                // ----------------------------------
+
+                yearLabel = new JLabel("Academic Year: ");
+
+                yearLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+                panel.add(yearLabel);
+                panel.add(Box.createVerticalStrut(10));
+
+                // ----------------------------------
+                // Core Subjects
+                // ----------------------------------
+
+                coreModel = new DefaultTableModel(
+                                new Object[] { "Code", "Subject" },
+                                0) {
+                        @Override
+                        public boolean isCellEditable(int row, int column) {
+                                return false;
+                        }
+                };
+
+                coreSubjectsTable = new JTable(coreModel);
+
+                JScrollPane coreScroll = new JScrollPane(coreSubjectsTable);
+
+                coreScroll.setBorder(
+                                BorderFactory.createTitledBorder("Core Subjects"));
+
+                panel.add(coreScroll);
+                panel.add(Box.createVerticalStrut(15));
+
+                // ----------------------------------
+                // Selected Optional Subjects
+                // ----------------------------------
+
+                selectedModel = new DefaultTableModel(
+                                new Object[] { "Code", "Subject" },
+                                0) {
+                        @Override
+                        public boolean isCellEditable(int row, int column) {
+                                return false;
+                        }
+                };
+
+                selectedSubjectsTable = new JTable(selectedModel);
+
+                JScrollPane selectedScroll = new JScrollPane(selectedSubjectsTable);
+
+                selectedScroll.setBorder(
+                                BorderFactory.createTitledBorder(
+                                                "Selected Optional Subjects"));
+
+                panel.add(selectedScroll);
+
+                return panel;
+        }
+
+        // ----------------------------------
+        // ACADEMIC YEARS
+        // ----------------------------------
+
+        private void loadAcademicYears() {
+
+                try {
+
+                        Map<Integer, String> academicYears = studentManagementService
+                                        .getStudentAcademicYears(studentID);
+
+                        academicYearCombo.removeAllItems();
+
+                        for (Map.Entry<Integer, String> entry : academicYears.entrySet()) {
+
+                                academicYearCombo.addItem(
+                                                new AcademicYearOption(
+                                                                entry.getKey(),
+                                                                entry.getValue()));
+                        }
+
+                        if (academicYearCombo.getItemCount() == 0) {
+
+                                setEditingEnabled(false);
+
+                                JOptionPane.showMessageDialog(
+                                                this,
+                                                "No academic-year enrolments were found.");
+
+                                return;
+                        }
+
+                        academicYearCombo.setSelectedIndex(0);
+
+                        refreshSelectedAcademicYear();
+
+                } catch (SQLException exception) {
+
+                        showDatabaseError(exception);
+                }
+        }
+
+        private void refreshSelectedAcademicYear() {
+
+                if (academicYearCombo == null) {
+                        return;
+                }
+
+                AcademicYearOption option = (AcademicYearOption) academicYearCombo.getSelectedItem();
+
+                if (option == null) {
+                        return;
+                }
+
+                selectedAcademicYearID = option.getAcademicYearID();
+
+                selectedListModel.clear();
+
+                try {
+
+                        StudentCurriculumRepository.CurriculumInfo info = curriculumService.getCurriculumInfo(
+                                        studentID,
+                                        selectedAcademicYearID);
+
+                        minimumOptionalSubjects = info.minOptionalSubjects();
+                        maximumOptionalSubjects = info.maxOptionalSubjects();
+
+                        curriculumComplete = info.complete();
+                        academicYearEnded = info.ended();
+
+                        existingOptionalCount = 0;
+
+                        refreshCurriculumTab();
+                        refreshSelectionTab();
+
+                        yearLabel.setText(
+                                        "Academic Year: " + info.academicYearName());
+
+                        updateCounter();
+                        updateEditingState();
+
+                } catch (SQLException exception) {
+
+                        showDatabaseError(exception);
+                        setEditingEnabled(false);
+                }
+        }
+
+        // ----------------------------------
+        // CURRICULUM DISPLAY
+        // ----------------------------------
+
+        private void refreshCurriculumTab() throws SQLException {
+
+                coreModel.setRowCount(0);
+                selectedModel.setRowCount(0);
+
+                List<Subject> coreSubjects = curriculumService.getCoreSubjects(
+                                studentID,
+                                selectedAcademicYearID);
+
+                for (Subject subject : coreSubjects) {
+
+                        coreModel.addRow(new Object[] {
+                                        subject.getSubjectCode(),
+                                        subject.getSubjectName()
+                        });
+                }
+
+                List<Subject> selectedSubjects = curriculumService.getSelectedSubjects(
+                                studentID,
+                                selectedAcademicYearID);
+
+                existingOptionalCount = selectedSubjects.size();
+
+                for (Subject subject : selectedSubjects) {
+
+                        selectedModel.addRow(new Object[] {
+                                        subject.getSubjectCode(),
+                                        subject.getSubjectName()
+                        });
+                }
+        }
+
+        // ----------------------------------
+        // AVAILABLE SUBJECTS
+        // ----------------------------------
+
+        private void refreshSelectionTab() throws SQLException {
+
+                availableModel.setRowCount(0);
+                availableSubjects.clear();
+
+                List<Subject> subjects = curriculumService.getAvailableOptionals(
+                                studentID,
+                                selectedAcademicYearID);
+
+                for (Subject subject : subjects) {
+
+                        availableSubjects.add(subject);
+
+                        availableModel.addRow(new Object[] {
+                                        subject.getSubjectCode(),
+                                        subject.getSubjectName()
+                        });
+                }
+        }
+
+        // ----------------------------------
+        // ADD / REMOVE SUBJECTS
+        // ----------------------------------
+
+        private void handleAdd() {
+
+                if (curriculumComplete || academicYearEnded) {
+                        return;
+                }
+
+                int row = availableTable.getSelectedRow();
+
+                if (row < 0) {
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Select a subject first.");
+                        return;
+                }
+
+                int modelRow = availableTable.convertRowIndexToModel(row);
+
+                Subject subject = availableSubjects.get(modelRow);
+
+                if (containsSubject(selectedListModel, subject.getSubjectID())) {
+                        return;
+                }
+
+                int totalCount = existingOptionalCount + selectedListModel.size();
+
+                if (totalCount >= maximumOptionalSubjects) {
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "You have reached the maximum number of optional subjects.");
+
+                        return;
+                }
+
+                selectedListModel.addElement(subject);
+
+                updateCounter();
+        }
+
+        private void handleRemove() {
+
+                if (curriculumComplete || academicYearEnded) {
+                        return;
+                }
+
+                Subject selected = selectedList.getSelectedValue();
+
+                if (selected == null) {
+                        return;
+                }
+
+                selectedListModel.removeElement(selected);
+
+                updateCounter();
+        }
+
+        private boolean containsSubject(
+                        DefaultListModel<Subject> model,
+                        int subjectID) {
+
+                for (int i = 0; i < model.size(); i++) {
+
+                        if (model.get(i).getSubjectID() == subjectID) {
+                                return true;
+                        }
+                }
+
+                return false;
+        }
+
+        // ----------------------------------
+        // COUNTER AND EDITING STATE
+        // ----------------------------------
+
+        private void updateCounter() {
+
+                if (selectionCountLabel == null) {
+                        return;
+                }
+
+                int totalCount = existingOptionalCount + selectedListModel.size();
+
+                selectionCountLabel.setText(
+                                "Optional Subjects: "
+                                                + totalCount
+                                                + " / "
+                                                + maximumOptionalSubjects
+                                                + " (Minimum: "
+                                                + minimumOptionalSubjects
+                                                + ")");
+        }
+
+        private void updateEditingState() {
+
+                boolean editable = !curriculumComplete && !academicYearEnded;
+
+                setEditingEnabled(editable);
+
+                if (curriculumComplete) {
+
+                        selectionStatusLabel.setText(
+                                        "Curriculum confirmed. Subject selection is locked.");
+
+                } else if (academicYearEnded) {
+
+                        selectionStatusLabel.setText(
+                                        "This academic year has ended. Subject selection is locked.");
+
+                } else {
+
+                        selectionStatusLabel.setText(
+                                        "Select your optional subjects and confirm when ready.");
+                }
+        }
+
+        private void setEditingEnabled(boolean enabled) {
+
+                if (addButton != null) {
+                        addButton.setEnabled(enabled);
+                }
+
+                if (removeButton != null) {
+                        removeButton.setEnabled(enabled);
+                }
+
+                if (confirmButton != null) {
+                        confirmButton.setEnabled(enabled);
+                }
+
+                if (availableTable != null) {
+                        availableTable.setEnabled(enabled);
+                }
+
+                if (selectedList != null) {
+                        selectedList.setEnabled(enabled);
+                }
+        }
+
+        // ----------------------------------
+        // CONFIRMATION
+        // ----------------------------------
+
+        private void handleConfirm() {
+
+                if (curriculumComplete || academicYearEnded) {
+                        return;
+                }
+
+                int totalCount = existingOptionalCount + selectedListModel.size();
+
+                if (totalCount < minimumOptionalSubjects) {
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "You must select at least "
+                                                        + minimumOptionalSubjects
+                                                        + " optional subjects.");
+
+                        return;
+                }
+
+                if (totalCount > maximumOptionalSubjects) {
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "You cannot select more than "
+                                                        + maximumOptionalSubjects
+                                                        + " optional subjects.");
+
+                        return;
+                }
+
+                int confirmation = JOptionPane.showConfirmDialog(
+                                this,
+                                "Are you sure you want to confirm your curriculum?",
+                                "Confirm Curriculum",
+                                JOptionPane.YES_NO_OPTION);
+
+                if (confirmation != JOptionPane.YES_OPTION) {
+                        return;
+                }
+
+                List<Integer> selectedSubjectIDs = new ArrayList<>();
+
+                for (int i = 0; i < selectedListModel.size(); i++) {
+
+                        selectedSubjectIDs.add(
+                                        selectedListModel.get(i).getSubjectID());
+                }
+
+                try {
+
+                        boolean confirmed = curriculumService.confirmCurriculum(
+                                        studentID,
+                                        selectedAcademicYearID,
+                                        selectedSubjectIDs);
+
+                        if (confirmed) {
+
+                                JOptionPane.showMessageDialog(
+                                                this,
+                                                "Your curriculum has been confirmed successfully.");
+
+                                selectedListModel.clear();
+
+                                refreshSelectedAcademicYear();
+                        }
+
+} catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
+
+        JOptionPane.showMessageDialog(
+                        this,
+                        "Unable to confirm curriculum: "
+                                        + exception.getMessage(),
+                        "Curriculum Error",
+                        JOptionPane.ERROR_MESSAGE);
+}
+
+        }
+        // ----------------------------------
+        // ERROR HANDLING
+        // ----------------------------------
+
+        private void showDatabaseError(SQLException exception) {
+
+                JOptionPane.showMessageDialog(
+                                this,
+                                "A database error occurred: "
+                                                + exception.getMessage(),
+                                "Database Error",
+                                JOptionPane.ERROR_MESSAGE);
+        }
+
+        // ----------------------------------
+        // ACADEMIC YEAR OPTION
+        // ----------------------------------
+
+        private static class AcademicYearOption {
+
+                private final int academicYearID;
+                private final String academicYearName;
+
+                public AcademicYearOption(
+                                int academicYearID,
+                                String academicYearName) {
+
+                        this.academicYearID = academicYearID;
+                        this.academicYearName = academicYearName;
+                }
+
+                public int getAcademicYearID() {
+                        return academicYearID;
+                }
+
+                @Override
+                public String toString() {
+                        return academicYearName;
+                }
+        }
 }
