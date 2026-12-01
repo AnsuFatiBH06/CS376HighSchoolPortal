@@ -51,7 +51,7 @@ public class UserRepository {
 
             case Student -> """
                 SELECT StudentID AS UserID,
-                       FName, LName, Email, CredentialsID
+                       FName, LName, Email, CredentialsID, SchoolID
                 FROM Student
                 WHERE CredentialsID = ?
                 """;
