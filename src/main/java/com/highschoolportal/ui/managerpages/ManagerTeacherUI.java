@@ -36,9 +36,16 @@ public class ManagerTeacherUI extends JPanel {
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(20, 24, 20, 24));
 
+        JPanel up = new JPanel(new BorderLayout());
+
         JLabel title = new JLabel("Teacher Management");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
-        add(title, BorderLayout.NORTH);
+        JButton backButton = new JButton("Back to Homepage");
+        up.add(backButton, BorderLayout.WEST);
+        up.add(title, BorderLayout.SOUTH);
+        add(up, BorderLayout.NORTH);
+
+        backButton.addActionListener(e -> this.app.goBack());
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Create Teacher", buildCreationForm());
@@ -66,11 +73,15 @@ public class ManagerTeacherUI extends JPanel {
         c.gridx = 1;
         c.gridy = 6;
         form.add(createButton, c);
-        JButton backButton = new JButton("Back");
+        JButton clearButton = new JButton("Clear Form");
         c.gridx = 0;
-        form.add(backButton, c);
+        form.add(clearButton, c);
         createButton.addActionListener(e -> createTeacher());
-        backButton.addActionListener(e -> app.goBack());
+        clearButton.addActionListener(e -> {
+            if (showConfirmationPrompt("Are you sure you want to clear the current form?", "Clear Teacher Creation Form") == JOptionPane.YES_OPTION) {
+                clearForm();
+            }
+        });
         return form;
     }
 
@@ -297,5 +308,18 @@ public class ManagerTeacherUI extends JPanel {
                 }
             }
         }.execute();
+    }
+
+    private void clearForm() {
+        this.firstNameField.setText("");
+        this.lastNameField.setText("");
+        this.emailField.setText("");
+        this.dobField.setText("");
+        this.passwordField.setText("");
+        this.confirmField.setText("");
+    }
+
+    private int showConfirmationPrompt(String message, String title) {
+        return JOptionPane.showConfirmDialog(this, message, title, JOptionPane.YES_NO_OPTION);
     }
 }
