@@ -2,8 +2,9 @@
 package com.highschoolportal.ui.managerpages;
 
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
 import java.awt.Color;
-import java.awt.FlowLayout;
+import java.awt.Dimension;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 
@@ -55,15 +56,15 @@ public class ManagerHomePageUI extends JPanel {
                 setLayout(new BorderLayout(12, 12));
                 setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
 
-                JPanel up = new JPanel(new BorderLayout());
-                JLabel heading = new JLabel("School Manager Homepage");
+                JLabel heading = new JLabel("Manager Homepage");
                 heading.setFont(heading.getFont().deriveFont(22f));
-                up.add(heading, BorderLayout.CENTER);
-                add(up, BorderLayout.NORTH);
+                add(heading, BorderLayout.NORTH);
 
-                JPanel pages = new JPanel(new FlowLayout());
+                JPanel actions = new JPanel(new GridLayout(0, 2, 8, 12));
 
                 superManagerButton = new JButton("Super Manager Status");
+                superManagerButton.setFont(heading.getFont().deriveFont(16f));
+
                 superManagerButton.addActionListener(event -> {
                         Manager manager = (Manager) app.getCurrentUser();
                         SuperManagerStatus superManagerStatus = manager.getSuperManagerStatus();
@@ -99,38 +100,59 @@ public class ManagerHomePageUI extends JPanel {
                 });
 
                 schoolRegButton = new JButton("School Management");
+                schoolRegButton.setFont(heading.getFont().deriveFont(16f));
+                schoolRegButton.setPreferredSize(new Dimension(90, 70));
+
                 academicYearButton = new JButton("Academic Year Management");
+                academicYearButton.setFont(heading.getFont().deriveFont(16f));
+
                 subjectManagementButton = new JButton("Subject Management");
+                subjectManagementButton.setFont(heading.getFont().deriveFont(16f));
+
                 subjectAcademicYearManagementButton = new JButton("Assign Subject to AcadYear");
+                subjectAcademicYearManagementButton.setFont(heading.getFont().deriveFont(16f));
 
                 teacherManagementButton = new JButton("Teacher Management");
+                teacherManagementButton.setFont(heading.getFont().deriveFont(16f));
+
                 studentManagementButton = new JButton("Student Management");
+                studentManagementButton.setFont(heading.getFont().deriveFont(16f));
+
                 studentCreationButton = new JButton("Create Student");
+                studentCreationButton.setFont(heading.getFont().deriveFont(16f));
 
                 passwordRequestsButton = new JButton("Password Reset Requests");
+                passwordRequestsButton.setFont(heading.getFont().deriveFont(16f));
+
                 managerPasswordResetButton = new JButton("Reset your password");
+                managerPasswordResetButton.setFont(heading.getFont().deriveFont(16f));
 
                 deleteSchoolButton = new JButton("Delete My School");
                 deleteSchoolButton.setBackground(new Color(220, 70, 70));
                 deleteSchoolButton.setForeground(Color.WHITE);
+                deleteSchoolButton.setFont(heading.getFont().deriveFont(16f));
 
                 logoutButton = new JButton("Logout");
-                logoutButton.setBackground(Color.RED);
+                logoutButton.setBackground(new Color(220, 70, 70));
+                logoutButton.setForeground(Color.WHITE);
+                logoutButton.setFont(heading.getFont().deriveFont(16f));
 
-                pages.add(superManagerButton);
-                pages.add(schoolRegButton);
-                pages.add(academicYearButton);
-                pages.add(subjectManagementButton);
-                pages.add(subjectAcademicYearManagementButton);
-                pages.add(teacherManagementButton);
-                pages.add(studentManagementButton);
-                pages.add(studentCreationButton);
-                pages.add(passwordRequestsButton);
-                pages.add(managerPasswordResetButton);
-                pages.add(deleteSchoolButton);
-                pages.add(logoutButton);
+                actions.add(superManagerButton);
+                actions.add(schoolRegButton);
+                actions.add(managerPasswordResetButton);
+                actions.add(passwordRequestsButton);
+                actions.add(academicYearButton);
+                actions.add(teacherManagementButton);
+                actions.add(subjectManagementButton);
+                actions.add(subjectAcademicYearManagementButton);
+                actions.add(studentManagementButton);
+                actions.add(studentCreationButton);
+                actions.add(deleteSchoolButton);
+                actions.add(logoutButton);
 
-                add(pages, BorderLayout.CENTER);
+                JPanel actionWrapper = new JPanel(new BorderLayout());
+                actionWrapper.add(actions, BorderLayout.NORTH);
+                add(actionWrapper, BorderLayout.CENTER);
 
                 schoolRegButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_SCHOOL_SIGNUP));
 
