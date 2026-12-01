@@ -64,9 +64,9 @@ public class StudentCurriculumUI extends JPanel {
                 this.studentManagementService = new StudentManagementService();
 
                 if (!(app.getCurrentUser() instanceof Student student)) {
-                        JOptionPane.showMessageDialog(
-                                        this,
-                                        "A logged-in student is required to view the curriculum.");
+                        // JOptionPane.showMessageDialog(
+                        //                 this,
+                        //                 "A logged-in student is required to view the curriculum.");
                         return;
                 }
 
