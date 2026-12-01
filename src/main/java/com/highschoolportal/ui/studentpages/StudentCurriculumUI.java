@@ -3,6 +3,10 @@ package com.highschoolportal.ui.studentpages;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,17 +67,32 @@ public class StudentCurriculumUI extends JPanel {
                 this.curriculumService = new StudentCurriculumService();
                 this.studentManagementService = new StudentManagementService();
 
-                if (!(app.getCurrentUser() instanceof Student student)) {
-                        // JOptionPane.showMessageDialog(
-                        //                 this,
-                        //                 "A logged-in student is required to view the curriculum.");
-                        return;
-                }
-
-                studentID = student.getUserID();
+                // if (!(app.getCurrentUser() instanceof Student student)) {
+                //         // JOptionPane.showMessageDialog(
+                //         //                 this,
+                //         //                 "A logged-in student is required to view the curriculum.");
+                //         return;
+                // }
 
                 initializeComponents();
-                loadAcademicYears();
+
+                addComponentListener(new ComponentAdapter() {
+                        @Override
+                        public void componentShown(ComponentEvent event) {
+                                Student student = (Student) app.getCurrentUser();
+                                if (student == null) {
+                                        JOptionPane.showMessageDialog(
+                                        app.getCurrentFrame(),
+                                        "A logged-in student is required to view the curriculum.");
+
+                                        return;
+                                }
+
+                                studentID = student.getUserID();
+                                loadAcademicYears();
+                        }
+                });
+                // loadAcademicYears();
         }
 
         private void initializeComponents() {
@@ -124,7 +143,7 @@ public class StudentCurriculumUI extends JPanel {
                 });
 
                 backButton.addActionListener(e -> {
-                        app.showPage(com.highschoolportal.ui.PageNames.STUDENT_HOMEPAGE);
+                        app.goBack();
                 });
 
                 confirmButton.addActionListener(e -> handleConfirm());

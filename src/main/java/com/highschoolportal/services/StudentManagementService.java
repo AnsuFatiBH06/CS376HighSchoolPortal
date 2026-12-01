@@ -856,7 +856,7 @@ public class StudentManagementService {
 
                     SUM(
                         CASE
-                            WHEN d.FinalMark >= subject.PassMark
+                            WHEN d.FinalMark >= subjectYear.PassMark
                             THEN 1
                             ELSE 0
                         END

@@ -5,6 +5,9 @@ import com.highschoolportal.model.User;
 import com.highschoolportal.services.StudentManagementService;
 import com.highschoolportal.ui.PageNames;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -95,6 +98,14 @@ public class StudentHomePageUI extends JPanel {
         curriculum.addActionListener(event -> app.showPage(PageNames.STUDENT_CURRICULUM));
         materials.addActionListener(event -> app.showPage(PageNames.STUDENT_TEACHING_MATERIALS));
         logoutButton.addActionListener(event -> handleLogout());
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                loadAcademicYears();
+            }
+        });
+
         addHierarchyListener(event -> {
             if ((event.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0
                     && !isShowing()) {
