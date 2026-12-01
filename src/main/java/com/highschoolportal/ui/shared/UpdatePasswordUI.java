@@ -30,9 +30,14 @@ public class UpdatePasswordUI extends JPanel {
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(24, 28, 24, 28));
 
+        JPanel up = new JPanel(new BorderLayout());
         JLabel heading = new JLabel("Update Password");
         heading.setFont(heading.getFont().deriveFont(22f));
-        add(heading, BorderLayout.NORTH);
+        JButton backButton = new JButton("Back to Homepage");
+        up.add(backButton, BorderLayout.WEST);
+        up.add(heading, BorderLayout.SOUTH);
+
+        add(up, BorderLayout.NORTH);
 
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -46,6 +51,7 @@ public class UpdatePasswordUI extends JPanel {
         form.add(updateButton, c);
         add(form, BorderLayout.CENTER);
 
+        backButton.addActionListener(event -> app.goBack());
         updateButton.addActionListener(event -> updatePassword());
     }
 

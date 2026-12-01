@@ -155,29 +155,15 @@ public class ManagerHomePageUI extends JPanel {
                 add(actionWrapper, BorderLayout.CENTER);
 
                 schoolRegButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_SCHOOL_SIGNUP));
-
-                academicYearButton.addActionListener(
-                                event -> this.app.showPage(PageNames.MANAGER_ACADEMIC_YEAR_MANAGEMENT));
-
-                subjectManagementButton
-                                .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_MANAGEMENT));
-                
-                subjectAcademicYearManagementButton
-                        .addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR));
-
-                passwordRequestsButton
-                                .addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_MANAGEMENT));
-                
+                academicYearButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_ACADEMIC_YEAR_MANAGEMENT));
+                subjectManagementButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_MANAGEMENT));
+                subjectAcademicYearManagementButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_SUBJECT_ACADEMICYEAR));
+                passwordRequestsButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_MANAGEMENT));
                 managerPasswordResetButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_PASSWORD_RESET_REQUEST));
-
                 teacherManagementButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_TEACHER_MANAGEMENT));
-
                 studentManagementButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_STUDENT_MANAGEMENT));
-
                 studentCreationButton.addActionListener(event -> this.app.showPage(PageNames.MANAGER_CREATE_STUDENT));
-
                 deleteSchoolButton.addActionListener(event -> deleteMySchool());
-
                 logoutButton.addActionListener(event -> handleLogout());
 
                 updateSchoolButtons();
@@ -258,11 +244,19 @@ public class ManagerHomePageUI extends JPanel {
                 Manager manager = (Manager) app.getCurrentUser();
 
                 boolean hasSchool = manager != null && manager.getSchoolID() > 0;
+                boolean isntSuperManager = (manager != null) && (manager.getSuperManagerStatus() != SuperManagerStatus.APPROVED);
 
                 deleteSchoolButton.setEnabled(hasSchool);
                 schoolRegButton.setEnabled(!hasSchool);
                 academicYearButton.setEnabled(hasSchool);
                 subjectManagementButton.setEnabled(hasSchool);
+                subjectAcademicYearManagementButton.setEnabled(hasSchool);
+                studentManagementButton.setEnabled(hasSchool);
+                studentCreationButton.setEnabled(hasSchool);
+                teacherManagementButton.setEnabled(hasSchool);
+                passwordRequestsButton.setEnabled(hasSchool);
+
+                superManagerButton.setEnabled(isntSuperManager);
         }
 
         private int showConfirmationPrompt(String message, String title) {

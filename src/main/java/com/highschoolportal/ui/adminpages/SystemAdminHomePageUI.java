@@ -2,7 +2,8 @@ package com.highschoolportal.ui.adminpages;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.Dimension;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -33,52 +34,48 @@ public class SystemAdminHomePageUI extends JPanel {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
 
-        JPanel up = new JPanel(new BorderLayout());
-        JLabel heading = new JLabel("System Admin HomePage");
+        JLabel heading = new JLabel("System Admin Homepage");
         heading.setFont(heading.getFont().deriveFont(22f));
-        up.add(heading, BorderLayout.CENTER);
-        add(up, BorderLayout.NORTH);
+        add(heading, BorderLayout.NORTH);
 
-        JPanel pages = new JPanel(new FlowLayout());
+        JPanel actions = new JPanel(new GridLayout(0, 2, 8, 8));
+
         pendingSuperManagersViewButton = new JButton("Pending Super Managers");
+        pendingSuperManagersViewButton.setFont(heading.getFont().deriveFont(16f));
+        pendingSuperManagersViewButton.setPreferredSize(new Dimension(90, 70));
+
         existingSuperManagersViewButton = new JButton("Approved Super Managers");
+        existingSuperManagersViewButton.setFont(heading.getFont().deriveFont(16f));
+
         pendingSchoolsViewButton = new JButton("Pending Schools");
+        pendingSchoolsViewButton.setFont(heading.getFont().deriveFont(16f));
+
         existingSchoolsViewButton = new JButton("Existing Schools");
+        existingSchoolsViewButton.setFont(heading.getFont().deriveFont(16f));
+
         viewPasswordRequestsButton = new JButton("Password Reset Requests");
+        viewPasswordRequestsButton.setFont(heading.getFont().deriveFont(16f));
+
         logoutButton = new JButton("Logout");
-        logoutButton.setBackground(Color.RED);
-        pages.add(pendingSuperManagersViewButton);
-        pages.add(existingSuperManagersViewButton);
-        pages.add(pendingSchoolsViewButton);
-        pages.add(existingSchoolsViewButton);
-        pages.add(logoutButton);
+        logoutButton.setFont(heading.getFont().deriveFont(16f));
+        logoutButton.setBackground(new Color(220, 70, 70));
+        logoutButton.setForeground(Color.WHITE);
+        
+        actions.add(pendingSuperManagersViewButton);
+        actions.add(existingSuperManagersViewButton);
+        actions.add(pendingSchoolsViewButton);
+        actions.add(existingSchoolsViewButton);
+        actions.add(logoutButton);
 
-        add(pages, BorderLayout.CENTER);
+        JPanel actionWrapper = new JPanel(new BorderLayout());
+        actionWrapper.add(actions, BorderLayout.NORTH);
+        add(actionWrapper, BorderLayout.CENTER);
 
-        // add(pendingSchoolsViewButton);
-        // add(existingSchoolsViewButton);
-        // add(viewPasswordRequestsButton);
-        // add(logoutButton);
-        pendingSuperManagersViewButton.addActionListener(event
-                -> this.app.showPage(PageNames.ADMIN_PENDING_SUPER_MANAGERS)  
-        );
-
-        existingSuperManagersViewButton.addActionListener(event
-                -> this.app.showPage(PageNames.ADMIN_APPROVED_SUPER_MANAGERS)  
-        );
-
-        pendingSchoolsViewButton.addActionListener(event
-                -> this.app.showPage(PageNames.ADMIN_PENDING_SCHOOLS)
-        );
-
-        existingSchoolsViewButton.addActionListener(event
-                -> this.app.showPage(PageNames.ADMIN_APPROVED_SCHOOLS)
-        );
-
-        viewPasswordRequestsButton.addActionListener(event
-                -> this.app.showPage(PageNames.ADMIN_PASSWORD_MANAGEMENT)
-        );
-
+        pendingSuperManagersViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PENDING_SUPER_MANAGERS));
+        existingSuperManagersViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_APPROVED_SUPER_MANAGERS));
+        pendingSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PENDING_SCHOOLS));
+        existingSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_APPROVED_SCHOOLS));
+        viewPasswordRequestsButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PASSWORD_MANAGEMENT));
         logoutButton.addActionListener(event -> handleLogout());
     }
 
