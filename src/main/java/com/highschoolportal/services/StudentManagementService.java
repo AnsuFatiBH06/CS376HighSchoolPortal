@@ -1,5 +1,10 @@
 package com.highschoolportal.services;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.MalformedInputException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -9,18 +14,25 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.IncompleteCurriculumStudent;
 import com.highschoolportal.model.StudentEnrollmentRequest;
+import com.highschoolportal.model.StudentImportResult;
 import com.highschoolportal.model.StudentSummary;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
 public class StudentManagementService {
+
+    private static final long MAX_CSV_SIZE_BYTES = 1_000_000;
+    private static final int MAX_CSV_STUDENTS = 500;
 
     // Creates a new student and enrolls the student in the selected academic year
     public int createStudentAndEnroll(int managerID, StudentEnrollmentRequest request)
@@ -136,7 +148,7 @@ public class StudentManagementService {
         if (managerID <= 0) {
             throw new IllegalArgumentException("A logged-in School Manager is required");
         }
-        
+
         // Find the Manager's school so that only their own students are displayed
         int schoolID = findManagerSchoolID(managerID);
 
@@ -658,7 +670,7 @@ public class StudentManagementService {
             statement.setString(3, message.trim());
             statement.executeUpdate();
         }
-    } 
+    }
 
     // Returns unread notifications for a logged in student
     public List<String> getStudentNotifications(int studentID) throws SQLException {
@@ -721,31 +733,31 @@ public class StudentManagementService {
     // Gets school's subjects
     public List<String> getSubjectCodes(int managerID) throws SQLException {
 
-    int schoolID = findManagerSchoolID(managerID);
+        int schoolID = findManagerSchoolID(managerID);
 
-    String sql = """
-            SELECT DISTINCT s.Code
-            FROM Subject s
-            WHERE s.SchoolID = ?
-            ORDER BY s.Code ASC
-            """;
+        String sql = """
+                SELECT DISTINCT s.Code
+                FROM Subject s
+                WHERE s.SchoolID = ?
+                ORDER BY s.Code ASC
+                """;
 
-    List<String> subjectCodes = new ArrayList<>();
+        List<String> subjectCodes = new ArrayList<>();
 
-    try (Connection connection = MySQLConnect.getInstance().getConnection();
-         PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = MySQLConnect.getInstance().getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-        statement.setInt(1, schoolID);
+            statement.setInt(1, schoolID);
 
-        try (ResultSet result = statement.executeQuery()) {
-            while (result.next()) {
-                subjectCodes.add(result.getString("Code"));
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    subjectCodes.add(result.getString("Code"));
+                }
             }
         }
-    }
 
-    return subjectCodes;
-}
+        return subjectCodes;
+    }
 
     // Returns all academic years in which the student is enrolled.
     // The map contains AcademicYearID -> AcademicYearName.
@@ -1033,4 +1045,227 @@ public class StudentManagementService {
         return academicYears;
     }
 
+    // Optional bulk option without progress reporting
+    public StudentImportResult importStudentsFromCsv(int managerID, int academicYearID,
+                                                     File csvFile)
+            throws SQLException, IOException {
+
+        return importStudentsFromCsv(managerID, academicYearID, csvFile, null);
+    }
+
+    // Optional bulk option: creates many students from a CSV file in one academic year.
+    // The progress listener (may be null) receives (studentsProcessed, totalStudents).
+    public StudentImportResult importStudentsFromCsv(int managerID, int academicYearID,
+                                                     File csvFile,
+                                                     BiConsumer<Integer, Integer> progressListener)
+            throws SQLException, IOException {
+
+        if (managerID <= 0) {
+            throw new IllegalArgumentException("A logged-in School Manager is required");
+        }
+
+        if (academicYearID <= 0) {
+            throw new IllegalArgumentException("Select an academic year");
+        }
+
+        // Validate the file itself before reading it
+        if (csvFile == null || !csvFile.getName().toLowerCase().endsWith(".csv")) {
+            throw new IllegalArgumentException("Select a CSV file");
+        }
+
+        if (!csvFile.isFile() || !csvFile.canRead()) {
+            throw new IllegalArgumentException("The CSV file could not be read");
+        }
+
+        if (csvFile.length() == 0) {
+            throw new IllegalArgumentException("The CSV file is empty");
+        }
+
+        if (csvFile.length() > MAX_CSV_SIZE_BYTES) {
+            throw new IllegalArgumentException("The CSV file is too large (maximum 1 MB)");
+        }
+
+        int schoolID = findManagerSchoolID(managerID);
+        String emailDomain = findSchoolEmailDomain(schoolID);
+
+        // Make sure the academic year belongs to this school before reading any rows
+        try (Connection connection = MySQLConnect.getInstance().getConnection()) {
+            ensureAcademicYearBelongsToSchool(connection, academicYearID, schoolID);
+        }
+
+        List<String> lines;
+
+        try {
+            lines = Files.readAllLines(csvFile.toPath(), StandardCharsets.UTF_8);
+        } catch (MalformedInputException exception) {
+            throw new IllegalArgumentException(
+                    "The CSV file must be saved with UTF-8 encoding");
+        }
+
+        StudentImportResult result = new StudentImportResult();
+        List<StudentEnrollmentRequest> requests = new ArrayList<>();
+        Set<String> emailsInFile = new HashSet<>();
+        boolean firstRowSeen = false;
+
+        // First pass: validate every row so nothing is created if the file has errors
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+
+            if (i == 0) {
+                line = line.replace("\uFEFF", "");
+            }
+
+            if (line.isBlank()) {
+                continue;
+            }
+
+            String[] columns = line.split(",", -1);
+
+            if (columns.length != 3) {
+                result.addError("Row " + (i + 1)
+                        + ": expected exactly 3 columns (FirstName,LastName,DOB)");
+                firstRowSeen = true;
+                continue;
+            }
+
+            String firstName = cleanCsvCell(columns[0]);
+            String lastName = cleanCsvCell(columns[1]);
+            String dateOfBirth = cleanCsvCell(columns[2]);
+
+            boolean isHeader = firstName.equalsIgnoreCase("FirstName")
+                    && lastName.equalsIgnoreCase("LastName")
+                    && dateOfBirth.equalsIgnoreCase("DOB");
+
+            if (isHeader) {
+                if (firstRowSeen) {
+                    result.addError("Row " + (i + 1) + ": the header row can only appear first");
+                }
+
+                firstRowSeen = true;
+                continue;
+            }
+
+            // A first row that is neither the header nor a valid date is most likely a wrong header
+            if (!firstRowSeen && !isValidDate(dateOfBirth)) {
+                result.addError("Row " + (i + 1) + ": the first row must be the header "
+                        + "FirstName,LastName,DOB or a student with a date in YYYY-MM-DD format");
+                firstRowSeen = true;
+                continue;
+            }
+
+            firstRowSeen = true;
+
+            // Same validation as the manual Create Student form
+            String validationError = validateStudentEnrollmentDetails(
+                    firstName, lastName, dateOfBirth, academicYearID);
+
+            if (validationError != null) {
+                result.addError("Row " + (i + 1) + ": " + validationError);
+                continue;
+            }
+
+            String email = generateStudentEmail(firstName, lastName, emailDomain);
+
+            if (!emailsInFile.add(email.toLowerCase())) {
+                result.addError("Row " + (i + 1) + ": duplicate student in file (" + email + ")");
+                continue;
+            }
+
+            if (emailExists(email)) {
+                result.addError("Row " + (i + 1) + ": an account already uses " + email);
+                continue;
+            }
+
+            requests.add(new StudentEnrollmentRequest(
+                    firstName, lastName, dateOfBirth, academicYearID));
+        }
+
+        if (!result.getErrors().isEmpty()) {
+            return result;
+        }
+
+        if (requests.isEmpty()) {
+            throw new IllegalArgumentException("The CSV file contains no students");
+        }
+
+        if (requests.size() > MAX_CSV_STUDENTS) {
+            throw new IllegalArgumentException("The CSV file contains too many students "
+                    + "(maximum " + MAX_CSV_STUDENTS + " per import)");
+        }
+
+        // Second pass: reuse the existing single-student creation method for every row
+        int total = requests.size();
+        int processed = 0;
+
+        if (progressListener != null) {
+            progressListener.accept(0, total);
+        }
+
+        for (StudentEnrollmentRequest request : requests) {
+            try {
+                createStudentAndEnroll(managerID, request);
+                result.incrementCreated();
+            } catch (Exception exception) {
+                result.addError(request.getFirstName() + " " + request.getLastName()
+                        + ": " + exception.getMessage());
+            }
+
+            processed++;
+
+            if (progressListener != null) {
+                progressListener.accept(processed, total);
+            }
+        }
+
+        return result;
+    }
+
+    // Removes spaces and surrounding quotes from a CSV cell
+    private static String cleanCsvCell(String cell) {
+
+        String cleaned = cell.trim();
+
+        if (cleaned.length() >= 2 && cleaned.startsWith("\"") && cleaned.endsWith("\"")) {
+            cleaned = cleaned.substring(1, cleaned.length() - 1).trim();
+        }
+
+        return cleaned;
+    }
+
+    // Checks that a value is a valid YYYY-MM-DD date
+    private static boolean isValidDate(String value) {
+
+        try {
+            LocalDate.parse(value);
+            return true;
+        } catch (DateTimeParseException exception) {
+            return false;
+        }
+    }
+
+    // Checks whether any account in the system already uses this email
+    private boolean emailExists(String email) throws SQLException {
+
+        String sql = """
+                SELECT 1
+                FROM (
+                    SELECT Email FROM SystemAdmin
+                    UNION ALL SELECT Email FROM Manager
+                    UNION ALL SELECT Email FROM Teacher
+                    UNION ALL SELECT Email FROM Student
+                ) accounts
+                WHERE LOWER(accounts.Email) = LOWER(?)
+                LIMIT 1
+                """;
+
+        try (Connection connection = MySQLConnect.getInstance().getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
+        }
+    }
 }
