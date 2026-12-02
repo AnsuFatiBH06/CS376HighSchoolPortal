@@ -5,17 +5,24 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.io.File;
+import java.util.List;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import com.highschoolportal.app.App;
 import com.highschoolportal.model.StudentEnrollmentRequest;
+import com.highschoolportal.model.StudentImportResult;
 import com.highschoolportal.services.StudentManagementService;
 
 public class CreateStudentUI extends JPanel {
@@ -28,6 +35,13 @@ public class CreateStudentUI extends JPanel {
     private final JTextField dateOfBirthField = new JTextField(12);
     private final JTextField academicYearField = new JTextField(10);
 
+    private final JButton backButton = new JButton("Back to Homepage");
+    private final JButton createButton = new JButton("Create Student");
+    private final JButton importButton = new JButton("Import Students from CSV");
+
+    private final JLabel statusLabel = new JLabel(" ");
+    private final JProgressBar progressBar = new JProgressBar();
+
     public CreateStudentUI(App app) {
         this.app = app;
 
@@ -36,7 +50,6 @@ public class CreateStudentUI extends JPanel {
 
         JPanel top = new JPanel(new BorderLayout());
 
-        JButton backButton = new JButton("Back to Homepage");
         JLabel heading = new JLabel("Create Student Account");
         heading.setFont(heading.getFont().deriveFont(22f));
 
@@ -56,15 +69,35 @@ public class CreateStudentUI extends JPanel {
         addField(form, c, 2, "Date of birth (YYYY-MM-DD):", dateOfBirthField);
         addField(form, c, 3, "Academic year ID:", academicYearField);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        // Hint for the optional bulk import
+        c.gridx = 0;
+        c.gridy = 4;
+        c.gridwidth = 2;
+        form.add(new JLabel("Optional bulk import: choose a CSV (FirstName,LastName,DOB). "
+                + "All students join the academic year ID above."), c);
+        c.gridwidth = 1;
 
-        JButton createButton = new JButton("Create Student");
+        // Status area shown above the buttons
+        progressBar.setVisible(false);
+        progressBar.setStringPainted(true);
+
+        JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        statusPanel.add(statusLabel);
+        statusPanel.add(progressBar);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        actions.add(importButton);
         actions.add(createButton);
 
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.add(statusPanel, BorderLayout.NORTH);
+        bottom.add(actions, BorderLayout.SOUTH);
+
         add(form, BorderLayout.CENTER);
-        add(actions, BorderLayout.SOUTH);
+        add(bottom, BorderLayout.SOUTH);
 
         createButton.addActionListener(event -> createStudent());
+        importButton.addActionListener(event -> importStudents());
     }
 
     private void addField(JPanel form, GridBagConstraints c,
@@ -75,6 +108,18 @@ public class CreateStudentUI extends JPanel {
 
         c.gridx = 1;
         form.add(field, c);
+    }
+
+    // Locks or unlocks the form while an import is running
+    private void setBusy(boolean busy) {
+        backButton.setEnabled(!busy);
+        createButton.setEnabled(!busy);
+        importButton.setEnabled(!busy);
+        firstNameField.setEnabled(!busy);
+        lastNameField.setEnabled(!busy);
+        dateOfBirthField.setEnabled(!busy);
+        academicYearField.setEnabled(!busy);
+        progressBar.setVisible(busy);
     }
 
     private void createStudent() {
@@ -89,6 +134,8 @@ public class CreateStudentUI extends JPanel {
             );
 
             int studentID = service.createStudentAndEnroll(managerID, request);
+
+            statusLabel.setText("Student created successfully (ID " + studentID + ").");
 
             JOptionPane.showMessageDialog(this,
                     "Student account created successfully.\n"
@@ -111,5 +158,125 @@ public class CreateStudentUI extends JPanel {
                     "Create Student",
                     JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    // Optional bulk option: imports students from a CSV file into the academic year above
+    private void importStudents() {
+
+        int academicYearID;
+
+        try {
+            academicYearID = Integer.parseInt(academicYearField.getText().trim());
+        } catch (NumberFormatException exception) {
+            JOptionPane.showMessageDialog(this,
+                    "Enter a valid academic year ID before importing.",
+                    "Import Students",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setFileFilter(new FileNameExtensionFilter("CSV files", "csv"));
+
+        if (fileChooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File csvFile = fileChooser.getSelectedFile();
+        int managerID = app.getCurrentUser().getUserID();
+        final int selectedAcademicYearID = academicYearID;
+
+        // Show feedback straight away: the check phase has no known length
+        setBusy(true);
+        progressBar.setIndeterminate(true);
+        progressBar.setString("");
+        statusLabel.setText("Checking " + csvFile.getName() + "...");
+
+        new SwingWorker<StudentImportResult, int[]>() {
+
+            @Override
+            protected StudentImportResult doInBackground() throws Exception {
+                return service.importStudentsFromCsv(
+                        managerID, selectedAcademicYearID, csvFile,
+                        (done, total) -> publish(new int[]{done, total}));
+            }
+
+            // Runs on the Swing thread whenever progress is reported
+            @Override
+            protected void process(List<int[]> chunks) {
+                int[] latest = chunks.get(chunks.size() - 1);
+
+                progressBar.setIndeterminate(false);
+                progressBar.setMaximum(latest[1]);
+                progressBar.setValue(latest[0]);
+                progressBar.setString(latest[0] + " / " + latest[1]);
+                statusLabel.setText("Creating students: " + latest[0]
+                        + " of " + latest[1]);
+            }
+
+            @Override
+            protected void done() {
+                setBusy(false);
+                progressBar.setIndeterminate(false);
+
+                try {
+                    StudentImportResult result = get();
+
+                    StringBuilder message = new StringBuilder();
+                    message.append("Students created: ")
+                            .append(result.getCreatedCount());
+
+                    if (!result.getErrors().isEmpty()) {
+                        message.append("\n\nProblems found:\n");
+
+                        int shown = Math.min(result.getErrors().size(), 15);
+
+                        for (int i = 0; i < shown; i++) {
+                            message.append("- ").append(result.getErrors().get(i)).append("\n");
+                        }
+
+                        if (result.getErrors().size() > shown) {
+                            message.append("...and ")
+                                    .append(result.getErrors().size() - shown)
+                                    .append(" more");
+                        }
+                    }
+
+                    if (result.getErrors().isEmpty()) {
+                        statusLabel.setText("Import finished: "
+                                + result.getCreatedCount() + " students created.");
+                    } else if (result.getCreatedCount() == 0) {
+                        statusLabel.setText("Import stopped: "
+                                + result.getErrors().size()
+                                + " problem(s) found. No students were created.");
+                    } else {
+                        statusLabel.setText("Import finished with problems: "
+                                + result.getCreatedCount() + " created, "
+                                + result.getErrors().size() + " failed.");
+                    }
+
+                    JOptionPane.showMessageDialog(CreateStudentUI.this, message.toString(),
+                            "Import Students",
+                            result.getErrors().isEmpty()
+                                    ? JOptionPane.INFORMATION_MESSAGE
+                                    : JOptionPane.WARNING_MESSAGE);
+
+                    if (result.getCreatedCount() > 0) {
+                        academicYearField.setText("");
+                    }
+
+                } catch (Exception exception) {
+                    Throwable cause = exception.getCause() != null
+                            ? exception.getCause() : exception;
+
+                    statusLabel.setText("Import failed: " + cause.getMessage());
+
+                    JOptionPane.showMessageDialog(CreateStudentUI.this,
+                            cause.getMessage(),
+                            "Import Students",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
     }
 }
