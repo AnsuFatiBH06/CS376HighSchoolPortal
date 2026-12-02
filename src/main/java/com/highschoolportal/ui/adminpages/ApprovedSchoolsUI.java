@@ -4,6 +4,9 @@ import javax.swing.*;
 import java.awt.*;
 import javax.swing.table.DefaultTableModel;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.SchoolAdministrationService;
 
@@ -16,7 +19,13 @@ public class ApprovedSchoolsUI extends JPanel {
     public ApprovedSchoolsUI(App app) {
         this.app = app;
         initializeComponents();
-        refreshSchools();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshSchools();
+            }
+        });
     }
 
     private void initializeComponents() {

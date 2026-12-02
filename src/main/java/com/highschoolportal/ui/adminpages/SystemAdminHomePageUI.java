@@ -22,6 +22,7 @@ public class SystemAdminHomePageUI extends JPanel {
     private JButton existingSuperManagersViewButton;
     private JButton pendingSchoolsViewButton;
     private JButton existingSchoolsViewButton;
+    private JButton rejectedSchoolsViewButton;
     private JButton viewPasswordRequestsButton;
     private JButton logoutButton;
 
@@ -53,6 +54,9 @@ public class SystemAdminHomePageUI extends JPanel {
         existingSchoolsViewButton = new JButton("Existing Schools");
         existingSchoolsViewButton.setFont(heading.getFont().deriveFont(16f));
 
+        rejectedSchoolsViewButton = new JButton("Rejected Schools");
+        rejectedSchoolsViewButton.setFont(heading.getFont().deriveFont(16f));
+
         viewPasswordRequestsButton = new JButton("Password Reset Requests");
         viewPasswordRequestsButton.setFont(heading.getFont().deriveFont(16f));
 
@@ -65,6 +69,7 @@ public class SystemAdminHomePageUI extends JPanel {
         actions.add(existingSuperManagersViewButton);
         actions.add(pendingSchoolsViewButton);
         actions.add(existingSchoolsViewButton);
+        actions.add(rejectedSchoolsViewButton);
         actions.add(logoutButton);
 
         JPanel actionWrapper = new JPanel(new BorderLayout());
@@ -75,6 +80,7 @@ public class SystemAdminHomePageUI extends JPanel {
         existingSuperManagersViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_APPROVED_SUPER_MANAGERS));
         pendingSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PENDING_SCHOOLS));
         existingSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_APPROVED_SCHOOLS));
+        rejectedSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_REJECTED_SCHOOLS));
         viewPasswordRequestsButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PASSWORD_MANAGEMENT));
         logoutButton.addActionListener(event -> handleLogout());
     }

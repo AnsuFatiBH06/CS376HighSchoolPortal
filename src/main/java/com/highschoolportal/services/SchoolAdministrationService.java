@@ -20,6 +20,10 @@ public class SchoolAdministrationService {
         return repository.findPendingSchools();
     }
 
+    public List<School> getRejectedSchools() throws SQLException {
+        return repository.findRejectedSchools();
+    }
+
     public boolean approveSchool(int schoolID) throws SQLException {
         return repository.approveSchool(schoolID);
     }

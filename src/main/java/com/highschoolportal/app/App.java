@@ -18,6 +18,7 @@ import com.highschoolportal.ui.adminpages.ApprovedSchoolsUI;
 import com.highschoolportal.ui.adminpages.ApprovedSuperManagersUI;
 import com.highschoolportal.ui.adminpages.PendingSchoolsUI;
 import com.highschoolportal.ui.adminpages.PendingSuperManagersUI;
+import com.highschoolportal.ui.adminpages.RejectedSchoolsUI;
 import com.highschoolportal.ui.adminpages.SystemAdminHomePageUI;
 import com.highschoolportal.ui.managerpages.BusinessRuleUI;
 import com.highschoolportal.ui.managerpages.CreateStudentUI;
@@ -177,6 +178,7 @@ public class App {
         innerContainer.add(new ApprovedSuperManagersUI(this), PageNames.ADMIN_APPROVED_SUPER_MANAGERS);
         innerContainer.add(new ApprovedSchoolsUI(this), PageNames.ADMIN_APPROVED_SCHOOLS);
         innerContainer.add(new PendingSchoolsUI(this), PageNames.ADMIN_PENDING_SCHOOLS);
+        innerContainer.add(new RejectedSchoolsUI(this), PageNames.ADMIN_REJECTED_SCHOOLS);
         innerContainer.add(new AdminManagerPasswordResetUI(this), PageNames.ADMIN_MANAGER_PASSWORD_RESET);
 
         // Manager Pages

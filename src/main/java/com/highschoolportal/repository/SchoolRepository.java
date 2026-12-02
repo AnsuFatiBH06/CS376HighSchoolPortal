@@ -116,6 +116,16 @@ public class SchoolRepository {
         return getSchools(sql);
     }
 
+    public List<School> findRejectedSchools() throws SQLException {
+        String sql = """
+                SELECT *
+                FROM School
+                WHERE Status = 'Rejected'
+                """;
+
+        return getSchools(sql);
+    }
+
     public boolean approveSchool(int schoolID) throws SQLException {
         String sql = """
                 UPDATE School
@@ -133,19 +143,100 @@ public class SchoolRepository {
     }
 
     public boolean rejectSchool(int schoolID) throws SQLException {
-        String sql = """
-                DELETE FROM School
+        String rejectSchoolSql =
+                """
+                UPDATE School
+                SET Status = 'Rejected'
                 WHERE SchoolID = ?
                 """;
 
-        try (Connection connection = MySQLConnect.getInstance().getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
+        String removeManagerSchoolSql =
+                """
+                UPDATE Manager
+                SET SchoolID = NULL
+                WHERE SchoolID = ?
+                """;
 
-            statement.setInt(1, schoolID);
+        Connection connection = null;
 
-            return statement.executeUpdate() == 1;
-        }
+        try {
+
+            connection = MySQLConnect.getInstance().getConnection();
+            connection.setAutoCommit(false);
+
+            //---------------------------------
+            // Reject School
+            //---------------------------------
+
+            try (
+                PreparedStatement rejectStatement = connection.prepareStatement(rejectSchoolSql)
+            ) {
+
+                rejectStatement.setInt(
+                        1,
+                        schoolID
+                );
+
+                if(rejectStatement.executeUpdate()
+                        != 1) {
+
+                    connection.rollback();
+
+                    return false;
+                }
+            }
+
+            //---------------------------------
+            // Remove School from Managers
+            //---------------------------------
+
+            try (
+                PreparedStatement managerStatement =
+                        connection.prepareStatement(
+                                removeManagerSchoolSql
+                        )
+            ) {
+
+                managerStatement.setInt(
+                        1,
+                        schoolID
+                );
+
+                managerStatement.executeUpdate();
+
+                /*
+                * No need to check == 1.
+                *
+                * Maybe:
+                * - no manager attached
+                * - multiple managers attached
+                *
+                * Both are valid scenarios.
+                */
+            }
+
+            connection.commit();
+
+            return true;
+
+        } catch(Exception exception) {
+
+            if(connection != null) {
+
+                connection.rollback();
+            }
+
+            throw exception;
+        } finally {
+
+            if(connection != null) {
+
+                connection.setAutoCommit(true);
+
+                connection.close();
+            }
     }
+}
 
     public boolean deleteSchoolAndRetainManager(
             int schoolID,
