@@ -75,11 +75,12 @@ public class ManagerHomePageUI extends JPanel {
                                                 "Confirm Super Manager Request") == JOptionPane.YES_OPTION) {
 
                                         if (new SuperManagerService().requestSuperStatus(manager)) {
-                                                superManagerButton.setVisible(false);
+                                                superManagerButton.setEnabled(false);
                                                 JOptionPane.showMessageDialog(
                                                                 this,
                                                                 "Super Manager request submitted\n"
                                                                                 + "Your patience is appreciated as we review your request");
+                                                manager.setSuperManagerStatus(SuperManagerStatus.PENDING);
                                         } else {
                                                 showError("Super Manager request failed.\nPlease try again later.");
                                         }
@@ -89,7 +90,7 @@ public class ManagerHomePageUI extends JPanel {
                                                 this,
                                                 "Hey there!\n"
                                                                 + "We are reviewing your super manager request at the moment.\n"
-                                                                + "You will notice a different message on this button based on whether we approve or not.");
+                                                                + "Please come back later to check your status condition.");
                         } else {
                                 JOptionPane.showMessageDialog(
                                                 this,
