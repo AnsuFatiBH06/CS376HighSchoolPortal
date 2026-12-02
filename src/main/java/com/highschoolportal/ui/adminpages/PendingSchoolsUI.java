@@ -1,10 +1,13 @@
 package com.highschoolportal.ui.adminpages;
+
 import javax.swing.*;
 import java.awt.*;
 import javax.swing.table.DefaultTableModel;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import com.highschoolportal.app.App;
-import com.highschoolportal.model.SystemAdmin;
 import com.highschoolportal.services.SchoolAdministrationService;
 
 public class PendingSchoolsUI extends JPanel {
@@ -16,7 +19,13 @@ public class PendingSchoolsUI extends JPanel {
     public PendingSchoolsUI(App app) {
         this.app = app;
         initializeComponents();
-        refreshSchools();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshSchools();
+            }
+        });
     }
 
     private void initializeComponents() {

@@ -231,14 +231,14 @@ public class ManagerHomePageUI extends JPanel {
                 }
         }
 
-    private void handleLogout() {
-        if (showConfirmationPrompt(
-                                "Are you sure of logging out?", 
-                                "Confirm Logout") == JOptionPane.YES_OPTION
-                        ) {
-                                app.logout();
-                        }
-    }
+        private void handleLogout() {
+                if (showConfirmationPrompt(
+                                        "Are you sure of logging out?", 
+                                        "Confirm Logout") == JOptionPane.YES_OPTION
+                                ) {
+                                        app.logout();
+                                }
+        }
 
         private void updateSchoolButtons() {
                 Manager manager = (Manager) app.getCurrentUser();
