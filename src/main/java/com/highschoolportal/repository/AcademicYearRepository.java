@@ -155,6 +155,46 @@ public class AcademicYearRepository {
         }
     }
 
+    public boolean enableExamPeriod(int academicYearID, int schoolID) throws SQLException {
+        String sql = """
+                UPDATE AcademicYear
+                SET ExamPeriodOpen = TRUE
+                WHERE AcademicYearID = ?
+                  AND SchoolID = ?
+                  AND IsEnded = FALSE
+                  AND ExamPeriodOpen = FALSE
+                """;
+
+        try (Connection connection = MySQLConnect.getInstance().getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, academicYearID);
+            statement.setInt(2, schoolID);
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean disableExamPeriod(int academicYearID, int schoolID) throws SQLException {
+        String sql = """
+                UPDATE AcademicYear
+                SET ExamPeriodOpen = FALSE
+                WHERE AcademicYearID = ?
+                  AND SchoolID = ?
+                  AND IsEnded = FALSE
+                  AND ExamPeriodOpen = TRUE
+                """;
+
+        try (Connection connection = MySQLConnect.getInstance().getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, academicYearID);
+            statement.setInt(2, schoolID);
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     // Ends an academic year if it belongs to the school,
     // is not already ended, and its exam period is closed.
     public boolean endAcademicYear(int academicYearID, int schoolID)

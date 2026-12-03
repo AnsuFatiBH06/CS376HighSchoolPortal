@@ -5,6 +5,9 @@ import com.highschoolportal.model.PasswordResetRequest;
 import com.highschoolportal.model.User;
 import com.highschoolportal.services.PasswordResetService;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -48,7 +51,13 @@ public class ManagerPasswordManagementUI extends JPanel {
         refresh.addActionListener(event -> refreshRequests());
         reset.addActionListener(event -> handleReset());
         reject.addActionListener(event -> handleReject());
-        refreshRequests();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshRequests();
+            }
+        });
     }
 
     private int selectedRequestID() {

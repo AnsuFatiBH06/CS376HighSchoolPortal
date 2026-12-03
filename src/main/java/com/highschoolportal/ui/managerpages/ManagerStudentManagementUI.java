@@ -35,7 +35,7 @@ public class ManagerStudentManagementUI extends JPanel {
     private final DefaultTableModel model = new DefaultTableModel(
             new Object[] {
                     "Student ID", "Student Name", "Email",
-                    "Academic Year", "Certificate Status"
+                    "DOB", "Academic Year", "Certificate Status"
             }, 0) {
 
         @Override
@@ -168,6 +168,7 @@ public class ManagerStudentManagementUI extends JPanel {
                         student.getStudentID(),
                         student.getStudentName(),
                         student.getEmail(),
+                        student.getDOB(),
                         student.getAcademicYearName(),
                         student.getCertificateStatus()
                 });
@@ -217,6 +218,7 @@ public class ManagerStudentManagementUI extends JPanel {
                             student.getStudentID(),
                             student.getStudentName(),
                             student.getEmail(),
+                            student.getDOB(),
                             student.getAcademicYearName(),
                             "Results Processing",
                             // student.getOptionalSubjectsSelected() + " / "
@@ -245,6 +247,7 @@ public class ManagerStudentManagementUI extends JPanel {
                         student.getStudentID(),
                         student.getStudentName(),
                         student.getEmail(),
+                        student.getDOB(),
                         student.getAcademicYearName(),
                         student.getCertificateStatus()
                 });

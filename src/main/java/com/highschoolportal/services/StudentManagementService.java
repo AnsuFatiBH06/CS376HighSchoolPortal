@@ -157,6 +157,7 @@ public class StudentManagementService {
                     s.StudentID,
                     CONCAT(s.FName, ' ', s.LName) AS StudentName,
                     s.Email,
+                    s.DOB,
                     ay.Name AS AcademicYearName,
                     say.CertificateStatus
                 FROM Student s
@@ -175,10 +176,14 @@ public class StudentManagementService {
 
             try (ResultSet result = statement.executeQuery()) {
                 while (result.next()) {
+                    Date dob = result.getDate("DOB");
+                    LocalDate localDob = dob != null ? dob.toLocalDate() : null;
+                    
                     students.add(new StudentSummary(
                             result.getInt("StudentID"),
                             result.getString("StudentName"),
                             result.getString("Email"),
+                            localDob,
                             result.getString("AcademicYearName"),
                             result.getString("CertificateStatus")
                     ));
@@ -483,6 +488,7 @@ public class StudentManagementService {
                     s.StudentID,
                     CONCAT(s.FName, ' ', s.LName) AS StudentName,
                     s.Email,
+                    s.DOB,
                     ay.Name AS AcademicYearName,
                     say.CertificateStatus
                 FROM Student s
@@ -537,10 +543,13 @@ public class StudentManagementService {
 
             try (ResultSet result = statement.executeQuery()) {
                 while (result.next()) {
+                    Date dob = result.getDate("DOB");
+                    LocalDate localDOB = dob != null ? dob.toLocalDate() : null;
                     students.add(new StudentSummary(
                             result.getInt("StudentID"),
                             result.getString("StudentName"),
                             result.getString("Email"),
+                            localDOB,
                             result.getString("AcademicYearName"),
                             result.getString("CertificateStatus")
                     ));
@@ -594,6 +603,7 @@ public class StudentManagementService {
                     s.StudentID,
                     CONCAT(s.FName, ' ', s.LName) AS StudentName,
                     s.Email,
+                    s.DOB,
                     ay.Name AS AcademicYearName,
                     COUNT(CASE WHEN saySubject.IsCore = FALSE THEN 1 END) AS OptionalSubjectsSelected,
                     ay.MinOptionalSubjects AS MinimumOptionalSubjects
@@ -629,10 +639,14 @@ public class StudentManagementService {
 
             try (ResultSet result = statement.executeQuery()) {
                 while (result.next()) {
+                    Date dob = result.getDate("DOB");
+                    LocalDate localDOB = dob != null ? dob.toLocalDate() : null;
+                    
                     students.add(new IncompleteCurriculumStudent(
                             result.getInt("StudentID"),
                             result.getString("StudentName"),
                             result.getString("Email"),
+                            localDOB,
                             result.getString("AcademicYearName"),
                             result.getInt("OptionalSubjectsSelected"),
                             result.getInt("MinimumOptionalSubjects")
@@ -671,6 +685,7 @@ public class StudentManagementService {
                             s.LName
                     ) AS StudentName,
                     s.Email,
+                    s.DOB,
                     ay.Name AS AcademicYearName
                 FROM Student s
 
@@ -718,6 +733,8 @@ public class StudentManagementService {
             ) {
 
                 while(result.next()) {
+                    Date dob = result.getDate("DOB");
+                    LocalDate localDOB = dob != null ? dob.toLocalDate() : null;
 
                     students.add(
 
@@ -734,6 +751,8 @@ public class StudentManagementService {
                                     result.getString(
                                             "Email"
                                     ),
+
+                                    localDOB,
 
                                     result.getString(
                                             "AcademicYearName"
