@@ -645,6 +645,110 @@ public class StudentManagementService {
         return students;
     }
 
+    public List<IncompleteCurriculumStudent> getStudentsWithIncompleteCurriculaNEW(
+        int managerID)
+        throws SQLException {
+
+        if(managerID <= 0) {
+
+            throw new IllegalArgumentException(
+                    "A logged-in School Manager is required."
+            );
+        }
+
+        int schoolID =
+                findManagerSchoolID(
+                        managerID
+                );
+
+        String sql =
+                """
+                SELECT
+                    s.StudentID,
+                    CONCAT(
+                            s.FName,
+                            ' ',
+                            s.LName
+                    ) AS StudentName,
+                    s.Email,
+                    ay.Name AS AcademicYearName
+                FROM Student s
+
+                JOIN StudentAcademicYear say
+                    ON say.StudentID =
+                    s.StudentID
+
+                JOIN AcademicYear ay
+                    ON ay.AcademicYearID =
+                    say.AcademicYearID
+
+                WHERE s.SchoolID = ?
+                AND say.IsCurriculumComplete = FALSE
+
+                ORDER BY
+                    s.StudentID ASC
+                """;
+
+        List<IncompleteCurriculumStudent>
+                students =
+                new ArrayList<>();
+
+        try (
+
+            Connection connection =
+                    MySQLConnect
+                            .getInstance()
+                            .getConnection();
+
+            PreparedStatement statement =
+                    connection.prepareStatement(
+                            sql
+                    )
+
+        ) {
+
+            statement.setInt(
+                    1,
+                    schoolID
+            );
+
+            try (
+                ResultSet result =
+                        statement.executeQuery()
+            ) {
+
+                while(result.next()) {
+
+                    students.add(
+
+                            new IncompleteCurriculumStudent(
+
+                                    result.getInt(
+                                            "StudentID"
+                                    ),
+
+                                    result.getString(
+                                            "StudentName"
+                                    ),
+
+                                    result.getString(
+                                            "Email"
+                                    ),
+
+                                    result.getString(
+                                            "AcademicYearName"
+                                    )
+
+                            )
+
+                    );
+                }
+            }
+        }
+
+        return students;
+    }
+
     // Saves a notification for a student with an incomplete curriculum
     public void notifyStudent(int managerID, int studentID, String message)
             throws SQLException {

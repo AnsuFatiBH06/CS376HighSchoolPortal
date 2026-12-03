@@ -31,6 +31,17 @@ public class IncompleteCurriculumStudent {
         this.minimumOptionalSubjects = minimumOptionalSubjects;
     }
 
+    public IncompleteCurriculumStudent(int studentID, String studentName, String email, String academicYearName) {
+        this.studentID = studentID;
+        this.studentName = studentName;
+        this.email = email;
+        this.academicYearName = academicYearName;
+        this.optionalSubjectsSelected = -1;
+        this.minimumOptionalSubjects = -1;
+
+        // new approach using 'IsCurriculumComplete' from db
+    }
+
     public int getStudentID() {
         return studentID;
     }

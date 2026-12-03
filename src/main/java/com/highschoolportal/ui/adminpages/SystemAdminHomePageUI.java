@@ -70,6 +70,7 @@ public class SystemAdminHomePageUI extends JPanel {
         actions.add(pendingSchoolsViewButton);
         actions.add(existingSchoolsViewButton);
         actions.add(rejectedSchoolsViewButton);
+        actions.add(viewPasswordRequestsButton);
         actions.add(logoutButton);
 
         JPanel actionWrapper = new JPanel(new BorderLayout());
@@ -81,7 +82,7 @@ public class SystemAdminHomePageUI extends JPanel {
         pendingSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PENDING_SCHOOLS));
         existingSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_APPROVED_SCHOOLS));
         rejectedSchoolsViewButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_REJECTED_SCHOOLS));
-        viewPasswordRequestsButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_PASSWORD_MANAGEMENT));
+        viewPasswordRequestsButton.addActionListener(event -> this.app.showPage(PageNames.ADMIN_MANAGER_PASSWORD_RESET));
         logoutButton.addActionListener(event -> handleLogout());
     }
 
