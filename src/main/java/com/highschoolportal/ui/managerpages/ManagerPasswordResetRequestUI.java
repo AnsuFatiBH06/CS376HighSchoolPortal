@@ -29,7 +29,7 @@ public class ManagerPasswordResetRequestUI extends JPanel {
         c.insets = new Insets(8, 8, 8, 8);
         c.anchor = GridBagConstraints.WEST;
 
-        addField(form, c, 0, "School email address:", emailField);
+        addField(form, c, 0, "Email address:", emailField);
         addField(form, c, 1, "New password:", newPasswordField);
         addField(form, c, 2, "Confirm new password:", confirmPasswordField);
 
