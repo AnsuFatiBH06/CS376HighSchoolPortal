@@ -132,10 +132,13 @@ public class BusinessRuleUI extends JPanel {
         endButton = new JButton("End Selected Academic Year");
         JButton clearButton = new JButton("Clear Selection");
 
+        JButton examPeriodButton = new JButton("Enable/Disable Exam Period");
+
         JPanel actions = new JPanel();
 
         actions.add(createButton);
         actions.add(updateButton);
+        actions.add(examPeriodButton);
         actions.add(endButton);
         actions.add(clearButton);
 
@@ -171,6 +174,7 @@ public class BusinessRuleUI extends JPanel {
 
         createButton.addActionListener(event -> createAcademicYear());
         updateButton.addActionListener(event -> updateSelectedRules());
+        examPeriodButton.addActionListener(event -> handleEnableDisableExamPeriod());
         endButton.addActionListener(event -> endSelectedAcademicYear());
         clearButton.addActionListener(event -> clearForm());
         backButton.addActionListener(event -> app.goBack());
@@ -314,6 +318,57 @@ public class BusinessRuleUI extends JPanel {
         } catch (SQLException exception) {
 
             showError(databaseErrorMessage(exception));
+        }
+    }
+
+    private void handleEnableDisableExamPeriod() {
+        Manager manager = (Manager) app.getCurrentUser();
+
+        if (manager == null) {
+            showError(
+                    "There is no manager session. Please sign in as a school manager.");
+            return;
+        }
+
+        if (selectedAcademicYearID <= 0) {
+            showError("Select an academic year from the table first.");
+            return;
+        }
+
+        Object[] options = {
+                "Enable",
+                "Disable",
+                "Cancel"
+        };
+
+        int choice = JOptionPane.showOptionDialog(
+                        this,
+                        "Choose an action.",
+                        "School Approval",
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        options,
+                        options[0]
+                );
+
+        try {
+            switch (choice) {
+                case 0 -> {
+                    if (businessRuleService.enableExamPeriod(manager, selectedAcademicYearID)) {
+                        JOptionPane.showMessageDialog(this, "You have successfuly enabled examination period for this academic year");
+                    }
+                }
+
+                case 1 -> {
+                    if (businessRuleService.disableExamPeriod(manager, selectedAcademicYearID)) {
+                        JOptionPane.showMessageDialog(this, "You have successfuly disabled examination period for this academic year");
+                    }
+                }
+                
+            }
+        } catch (Exception exception) {
+            showError(exception.getMessage());
         }
     }
 
@@ -494,4 +549,6 @@ public class BusinessRuleUI extends JPanel {
                         ? exception.getClass().getSimpleName()
                         : message);
     }
+
+    
 }

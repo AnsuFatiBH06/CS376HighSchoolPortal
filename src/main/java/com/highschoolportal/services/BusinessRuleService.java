@@ -139,6 +139,42 @@ public class BusinessRuleService {
         return academicYearRepository.findBySchoolID(manager.getSchoolID());
     }
 
+    public boolean enableExamPeriod(Manager manager, int academicYearID) throws SQLException {
+        validateManager(manager);
+
+        if (academicYearID <= 0) {
+            throw new IllegalArgumentException(
+                    "Select an academic year first."
+            );
+        }
+
+        if (!academicYearRepository.isSchoolApproved(manager.getSchoolID())) {
+            throw new IllegalStateException(
+                    "Only managers of an approved school can end academic years."
+            );
+        }
+
+        return academicYearRepository.enableExamPeriod(academicYearID, manager.getSchoolID());
+    }
+
+    public boolean disableExamPeriod(Manager manager, int academicYearID) throws SQLException {
+        validateManager(manager);
+
+        if (academicYearID <= 0) {
+            throw new IllegalArgumentException(
+                    "Select an academic year first."
+            );
+        }
+
+        if (!academicYearRepository.isSchoolApproved(manager.getSchoolID())) {
+            throw new IllegalStateException(
+                    "Only managers of an approved school can end academic years."
+            );
+        }
+
+        return academicYearRepository.disableExamPeriod(academicYearID, manager.getSchoolID());
+    }
+
     public void endAcademicYear(
             Manager manager,
             int academicYearID) throws SQLException {
