@@ -1,6 +1,7 @@
 package com.highschoolportal.model;
 
 public class School {
+
     private int schoolID;
     private String schoolName;
     private String schoolEmail;
@@ -14,10 +15,12 @@ public class School {
         this.schoolEmailDomain = schoolEmailDomain;
         this.schoolAddress = schoolAddress;
         this.schoolStatus = schoolStatus;
+
     }
 
     public School(int schoolID, String schoolName, String schoolEmail, String schoolEmailDomain, String schoolAddress, String schoolStatus) {
         this.schoolID = schoolID;
+        this.schoolName = schoolName;
         this.schoolEmail = schoolEmail;
         this.schoolEmailDomain = schoolEmailDomain;
         this.schoolAddress = schoolAddress;
