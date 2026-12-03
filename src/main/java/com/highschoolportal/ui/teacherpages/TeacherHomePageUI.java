@@ -32,7 +32,6 @@ public class TeacherHomePageUI extends JPanel {
 
         request.setFont(heading.getFont().deriveFont(16f));
         attendance.setFont(heading.getFont().deriveFont(16f));
-        attendance.setFont(heading.getFont().deriveFont(16f));
         marks.setFont(heading.getFont().deriveFont(16f));
         students.setFont(heading.getFont().deriveFont(16f));
         materials.setFont(heading.getFont().deriveFont(16f));
