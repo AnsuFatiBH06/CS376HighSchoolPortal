@@ -192,6 +192,9 @@ public class ManagerTeacherUI extends JPanel {
                     "Confirm reassignment", JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE);
             if (decision != JOptionPane.YES_OPTION) return;
+        } else if (previousTeacher != null && previousTeacher == teacher.teacherID()) {
+            JOptionPane.showMessageDialog(this, "This subject is already assigned to " + teacher.displayName());
+            return;
         }
         assignButton.setEnabled(false);
         refreshButton.setEnabled(false);
