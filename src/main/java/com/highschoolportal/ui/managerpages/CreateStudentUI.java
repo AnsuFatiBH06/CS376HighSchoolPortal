@@ -9,6 +9,7 @@ import java.io.File;
 import java.util.List;
 
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -20,20 +21,28 @@ import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import com.highschoolportal.app.App;
+import com.highschoolportal.model.Manager;
 import com.highschoolportal.model.StudentEnrollmentRequest;
 import com.highschoolportal.model.StudentImportResult;
+import com.highschoolportal.repository.SubjectAcademicYearRepository;
 import com.highschoolportal.services.StudentManagementService;
+import com.highschoolportal.services.SubjectAcademicYearService;
 
 public class CreateStudentUI extends JPanel {
 
     private final App app;
     private final StudentManagementService service = new StudentManagementService();
+    private final SubjectAcademicYearService subjectAcadYearService = new SubjectAcademicYearService();
 
     private final JTextField firstNameField = new JTextField(20);
     private final JTextField lastNameField = new JTextField(20);
     private final JTextField dateOfBirthField = new JTextField(12);
-    private final JTextField academicYearField = new JTextField(10);
+    // private final JTextField academicYearField = new JTextField(10);
+    private final JComboBox<SubjectAcademicYearRepository.AcademicYearOption> academicYearCombo = new JComboBox<>();
 
     private final JButton backButton = new JButton("Back to Homepage");
     private final JButton createButton = new JButton("Create Student");
@@ -67,7 +76,8 @@ public class CreateStudentUI extends JPanel {
         addField(form, c, 0, "First name:", firstNameField);
         addField(form, c, 1, "Last name:", lastNameField);
         addField(form, c, 2, "Date of birth (YYYY-MM-DD):", dateOfBirthField);
-        addField(form, c, 3, "Academic year ID:", academicYearField);
+        // addField(form, c, 3, "Academic year ID:", academicYearField);
+        addField(form, c, 3, "Academic year:", academicYearCombo);
 
         // Hint for the optional bulk import
         c.gridx = 0;
@@ -98,6 +108,13 @@ public class CreateStudentUI extends JPanel {
 
         createButton.addActionListener(event -> createStudent());
         importButton.addActionListener(event -> importStudents());
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshAcademicYears();
+            }
+        });
     }
 
     private void addField(JPanel form, GridBagConstraints c,
@@ -118,11 +135,21 @@ public class CreateStudentUI extends JPanel {
         firstNameField.setEnabled(!busy);
         lastNameField.setEnabled(!busy);
         dateOfBirthField.setEnabled(!busy);
-        academicYearField.setEnabled(!busy);
+        // academicYearField.setEnabled(!busy);
+        academicYearCombo.setEnabled(!busy);
         progressBar.setVisible(busy);
     }
 
     private void createStudent() {
+        var yearOption = (SubjectAcademicYearRepository.AcademicYearOption) academicYearCombo.getSelectedItem();
+
+        if(yearOption == null) {
+            showError("You should select an Academic Year");
+            return;
+        }
+
+        int academicYearID = yearOption.academicYearID();
+
         try {
             int managerID = app.getCurrentUser().getUserID();
 
@@ -130,7 +157,7 @@ public class CreateStudentUI extends JPanel {
                     firstNameField.getText().trim(),
                     lastNameField.getText().trim(),
                     dateOfBirthField.getText().trim(),
-                    Integer.parseInt(academicYearField.getText().trim())
+                    academicYearID
             );
 
             int studentID = service.createStudentAndEnroll(managerID, request);
@@ -144,7 +171,7 @@ public class CreateStudentUI extends JPanel {
             firstNameField.setText("");
             lastNameField.setText("");
             dateOfBirthField.setText("");
-            academicYearField.setText("");
+            // academicYearField.setText("");
 
         } catch (NumberFormatException exception) {
             JOptionPane.showMessageDialog(this,
@@ -163,10 +190,17 @@ public class CreateStudentUI extends JPanel {
     // Optional bulk option: imports students from a CSV file into the academic year above
     private void importStudents() {
 
+        var yearOption = (SubjectAcademicYearRepository.AcademicYearOption) academicYearCombo.getSelectedItem();
+
+        if(yearOption == null) {
+            showError("You should select an Academic Year");
+            return;
+        }
+
         int academicYearID;
 
         try {
-            academicYearID = Integer.parseInt(academicYearField.getText().trim());
+            academicYearID = yearOption.academicYearID();
         } catch (NumberFormatException exception) {
             JOptionPane.showMessageDialog(this,
                     "Enter a valid academic year ID before importing.",
@@ -262,7 +296,7 @@ public class CreateStudentUI extends JPanel {
                                     : JOptionPane.WARNING_MESSAGE);
 
                     if (result.getCreatedCount() > 0) {
-                        academicYearField.setText("");
+                        // academicYearField.setText("");
                     }
 
                 } catch (Exception exception) {
@@ -278,5 +312,33 @@ public class CreateStudentUI extends JPanel {
                 }
             }
         }.execute();
+    }
+
+    private void refreshAcademicYears() {
+
+        academicYearCombo.removeAllItems();
+
+        if(!(app.getCurrentUser() instanceof Manager manager)) {
+            return;
+        }
+
+        try {
+            for(var option : subjectAcadYearService.getAcademicYears(manager)) {
+                academicYearCombo.addItem(option);
+            }
+        }
+        catch(Exception exception) {
+            showError(exception.getMessage());
+        }
+    }
+
+    private void showError(String message) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Load Academic Years",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
 }
