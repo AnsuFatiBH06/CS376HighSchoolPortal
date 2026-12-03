@@ -36,7 +36,7 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
 
     private final App app;
 
-    private final SubjectAcademicYearService service = new SubjectAcademicYearService();
+    private final SubjectAcademicYearService subjectAcadYearservice = new SubjectAcademicYearService();
     private final SubjectManagementService subjectManagementService = new SubjectManagementService();
 
     private final JComboBox<SubjectAcademicYearRepository.AcademicYearOption> academicYearCombo = new JComboBox<>();
@@ -217,7 +217,7 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         }
 
         try {
-            for(var option : service.getAcademicYears(manager)) {
+            for(var option : subjectAcadYearservice.getAcademicYears(manager)) {
                 academicYearCombo.addItem(option);
             }
         }
@@ -318,7 +318,21 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         }
 
         try {
-            service.assignSubject(
+            String errorMessage = SubjectManagementService.validateRules(
+                                                            Float.parseFloat(passMarkField.getText()),
+                                                            Float.parseFloat(maxMarkField.getText()),
+                                                            Integer.parseInt(examSeriesField.getText())
+                                                        );
+            if (errorMessage != null) {
+                showError(errorMessage);
+                return;
+            }
+        } catch(NumberFormatException exception) {
+            showError(exception.getMessage());
+        }
+
+        try {
+            subjectAcadYearservice.assignSubject(
                     (Manager) app.getCurrentUser(),
                     selectedSubjectID,
                     yearOption.academicYearID(),

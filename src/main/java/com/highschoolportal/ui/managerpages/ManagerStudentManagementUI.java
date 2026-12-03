@@ -209,7 +209,7 @@ public class ManagerStudentManagementUI extends JPanel {
             model.setRowCount(0);
 
             if (incompleteCurriculumBox.isSelected()) {
-                List<IncompleteCurriculumStudent> students = service.getStudentsWithIncompleteCurricula(
+                List<IncompleteCurriculumStudent> students = service.getStudentsWithIncompleteCurriculaNEW(
                         managerID);
 
                 for (IncompleteCurriculumStudent student : students) {
@@ -218,8 +218,9 @@ public class ManagerStudentManagementUI extends JPanel {
                             student.getStudentName(),
                             student.getEmail(),
                             student.getAcademicYearName(),
-                            student.getOptionalSubjectsSelected() + " / "
-                                    + student.getMinimumOptionalSubjects()
+                            "Results Processing",
+                            // student.getOptionalSubjectsSelected() + " / "
+                            //         + student.getMinimumOptionalSubjects()
                     });
                 }
 

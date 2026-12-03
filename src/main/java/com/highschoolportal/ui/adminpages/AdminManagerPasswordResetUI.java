@@ -14,6 +14,9 @@ import javax.swing.ListSelectionModel;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import com.highschoolportal.app.App;
 import com.highschoolportal.model.PasswordResetRequest;
 import com.highschoolportal.services.PasswordResetService;
@@ -37,7 +40,17 @@ public class AdminManagerPasswordResetUI extends JPanel {
 
     public AdminManagerPasswordResetUI(App app) {
         this.app = app;
+        initializeComponents();
 
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                refreshRequests();
+            }
+        });
+    }
+
+    private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(18, 22, 18, 22));
 
@@ -71,8 +84,6 @@ public class AdminManagerPasswordResetUI extends JPanel {
         refreshButton.addActionListener(event -> refreshRequests());
         approveButton.addActionListener(event -> handleApprove());
         rejectButton.addActionListener(event -> handleReject());
-
-        refreshRequests();
     }
 
     private int selectedRequestID() {

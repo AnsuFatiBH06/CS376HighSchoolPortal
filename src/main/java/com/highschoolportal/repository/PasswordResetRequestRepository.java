@@ -288,7 +288,7 @@ public void approveManagerRequest(int requestID, int adminCredentialsID)
     String credentialSql = """
             UPDATE Credentials
             SET PasswordHash = ?,
-                MustChangePassword = TRUE
+                MustChangePassword = FALSE
             WHERE CredentialsID = ?
             """;
 
