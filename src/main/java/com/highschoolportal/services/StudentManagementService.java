@@ -922,6 +922,62 @@ public class StudentManagementService {
         return academicYears;
     }
 
+    public void finalizeAcademicYear(
+        int academicYearID)
+        throws SQLException {
+
+        String sql =
+                """
+                SELECT StudentID
+                FROM StudentAcademicYear
+                WHERE AcademicYearID = ?
+                """;
+
+        try (
+
+            Connection connection =
+                    MySQLConnect
+                            .getInstance()
+                            .getConnection();
+
+            PreparedStatement statement =
+                    connection.prepareStatement(
+                            sql
+                    )
+
+        ) {
+
+            statement.setInt(
+                    1,
+                    academicYearID
+            );
+
+            try (
+                ResultSet result =
+                        statement.executeQuery()
+            ) {
+
+                while(result.next()) {
+
+                    int studentID =
+                            result.getInt(
+                                    "StudentID"
+                            );
+
+                    calculateAndSaveQualificationStatus(
+
+                            studentID,
+
+                            academicYearID,
+
+                            null
+
+                    );
+                }
+            }
+        }
+    }
+
     // Returns the qualification status for a student.
     // The student can only access their own academic-year enrolment.
     public String getQualificationStatusForStudent(
