@@ -16,23 +16,18 @@ public class SchoolSignupUI extends JPanel {
     private JTextField emailDomainField = new JTextField(18);
     private JTextField addressField = new JTextField(18);
 
-    private JLabel ruleSet = new JLabel(
+    private String ruleSet =
             """
-            <html>
-                <body>
-                    <br />
-                    <p>1) All fields are required</p>
-                    <p>2) School Name be between 4 and 35 characters</p>
-                    <p>3) School Name should match this regex:<br />^[A-Za-z0-9 .'-]+$</p>
-                    <p>4) School Email should match this regex:<br />^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$</p>
-                    <p>5) Email Domain should match this regex:<br />^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$</p>
-                    <p>6) School Email must belong to the same email domain</p>
-                    <p>7) Address should be between 10 and 100 characters</p>
-                    <p>8) Address should match this regex:<br />^[A-Za-z0-9 ,./#-]+$</p>
-                </body>
-            </html>
+                    1) All fields are required
+                    2) School Name be between 4 and 35 characters
+                    3) School Name should match this regex:<br />^[A-Za-z0-9 .'-]+$
+                    4) School Email should match this regex:<br />^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$
+                    5) Email Domain should match this regex:<br />^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$
+                    6) School Email must belong to the same email domain
+                    7) Address should be between 10 and 100 characters
+                    8) Address should match this regex:<br />^[A-Za-z0-9 ,./#-]+$
             """
-        );
+        ;
 
     public SchoolSignupUI(App app) {
         this.app = app;
@@ -118,7 +113,7 @@ public class SchoolSignupUI extends JPanel {
         add(bottom, BorderLayout.SOUTH);
 
         ruleSetButton.addActionListener(event -> {
-            new RulesDialog(app.getCurrentFrame(), "School Registration Rules", ruleSet.getText());
+            new RulesDialog(app.getCurrentFrame(), "School Registration Rules", ruleSet);
         });
         registerButton.addActionListener(event -> {
             // int option = JOptionPane.showConfirmDialog(this, "Are you sure of submitting your School Details?", "Submit School Details", JOptionPane.YES_NO_OPTION);

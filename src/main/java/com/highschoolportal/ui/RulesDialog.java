@@ -5,27 +5,31 @@ import java.awt.BorderLayout;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 
 public class RulesDialog extends JDialog {
-    private JLabel rulesArea;
+    private JTextArea rulesArea;
     private JButton closeButton;
 
     public RulesDialog(JFrame parent, String windowTitle, String ruleSet) {
         super(parent, windowTitle, true);
 
-        rulesArea = new JLabel();
-        rulesArea.setFont(rulesArea.getFont().deriveFont(14f));
-        rulesArea.setText(ruleSet);
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
-        add(new JScrollPane(rulesArea), BorderLayout.NORTH);
+        rulesArea = new JTextArea(ruleSet);
+        rulesArea.setEditable(false);
+        rulesArea.setLineWrap(true);
+        rulesArea.setWrapStyleWord(true);
+        rulesArea.setFont(rulesArea.getFont().deriveFont(14f));
+
+        add(new JScrollPane(rulesArea), BorderLayout.CENTER);
 
         closeButton = new JButton("Close");
-        add(new JScrollPane(closeButton), BorderLayout.SOUTH);
+        add(closeButton, BorderLayout.SOUTH);
 
         closeButton.addActionListener(event -> {
-            setVisible(false);
+            dispose();
         });
 
         setSize(600, 350);

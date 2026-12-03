@@ -84,7 +84,19 @@ public class StudentHomePageUI extends JPanel {
         JButton curriculum = new JButton("Curriculum");
         JButton materials = new JButton("Teaching Materials");
         JButton logoutButton = new JButton("Logout");
-        logoutButton.setBackground(Color.RED);
+
+        update.setFont(heading.getFont().deriveFont(16f));
+        update.setPreferredSize(new Dimension(90, 70));
+
+        request.setFont(heading.getFont().deriveFont(16f));
+        attendance.setFont(heading.getFont().deriveFont(16f));
+        curriculum.setFont(heading.getFont().deriveFont(16f));
+        materials.setFont(heading.getFont().deriveFont(16f));
+
+        logoutButton.setFont(heading.getFont().deriveFont(16f));
+        logoutButton.setBackground(new Color(220, 70, 70));
+        logoutButton.setForeground(Color.WHITE);
+
         actions.add(update);
         actions.add(request);
         actions.add(attendance);
