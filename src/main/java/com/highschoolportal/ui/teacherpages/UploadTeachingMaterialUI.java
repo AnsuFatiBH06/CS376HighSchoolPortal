@@ -18,6 +18,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.TeachingService;
@@ -134,6 +135,7 @@ public class UploadTeachingMaterialUI extends JPanel {
 
     private void choosePDFFile() {
         JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setFileFilter(new FileNameExtensionFilter("PDF files", "pdf"));
 
         int result = fileChooser.showOpenDialog(this);
 

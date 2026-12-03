@@ -47,3 +47,6 @@ build/
 
 ### Our demo classes while debugging and testing ###
 demoClasses/
+
+### uploads/teaching-materials directory when a teacher uploads school materials ###
+uploads/teaching-materials
