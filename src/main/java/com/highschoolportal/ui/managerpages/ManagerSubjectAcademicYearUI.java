@@ -57,17 +57,14 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
 
     private final JButton loadAcademicYearsButton = new JButton("Load Academic Years");
 
-    private final JLabel ruleSet = new JLabel(
+    private final String ruleSet = 
             """
-            <html>
-                <br />
-                <p>1) All fields are required</p>
-                <p>2) Pass Mark should be a decimal number (e.g. 65.0)</p>
-                <p>3) Maximum Mark should be a decimal number (e.g. 100.0)</p>
-                <p>4) Exam Series Number should be a positive integer (e.g. 2)</p>
-            </html>
+                1) All fields are required
+                2) Pass Mark should be a decimal number (e.g. 65.0)
+                3) Maximum Mark should be a decimal number (e.g. 100.0)
+                4) Exam Series Number should be a positive integer (e.g. 2)
             """
-        );
+        ;
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
                                                 new Object[]{
@@ -172,7 +169,7 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         });
 
         ruleSetButton.addActionListener(event -> {
-            new RulesDialog(app.getCurrentFrame(), "Subject/AcademicYear Assignment Rules", ruleSet.getText());
+            new RulesDialog(app.getCurrentFrame(), "Subject/AcademicYear Assignment Rules", ruleSet);
         });
 
         loadAcademicYearsButton.addActionListener(event -> refreshAcademicYears());

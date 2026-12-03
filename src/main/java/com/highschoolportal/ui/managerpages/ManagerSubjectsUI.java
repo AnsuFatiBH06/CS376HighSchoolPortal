@@ -35,18 +35,15 @@ public class ManagerSubjectsUI extends JPanel {
     private final JTextField nameField = new JTextField(18);
     private final JTextField codeField = new JTextField(18);
 
-    private final JLabel ruleSet = new JLabel(
+    private final String ruleSet =
             """
-            <html>
-                <br />
-                <p>1) All fields are required</p>
-                <p>2) Subject Name should be between 3 and 45 characters</p>
-                <p>3) Subject Name should match this regex:<br />^[A-Za-z0-9 '&-]+$</p>
-                <p>4) Subject Code should be between 3 and 15 characters</p>
-                <p>5) Subject Code can only include uppercase letters, numbers, and hyphens</p>
-            </html>
+                1) All fields are required
+                2) Subject Name should be between 3 and 45 characters
+                3) Subject Name should match this regex:<br />^[A-Za-z0-9 '&-]+$
+                4) Subject Code should be between 3 and 15 characters
+                5) Subject Code can only include uppercase letters, numbers, and hyphens
             """
-        );
+        ;
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new Object[]{
@@ -163,7 +160,7 @@ public class ManagerSubjectsUI extends JPanel {
         add(bottom, BorderLayout.SOUTH);
 
         ruleSetButton.addActionListener(event -> {
-            new RulesDialog(app.getCurrentFrame(), "Subject Creation Rules", ruleSet.getText());
+            new RulesDialog(app.getCurrentFrame(), "Subject Creation Rules", ruleSet);
         });
 
         createButton.addActionListener(event -> {

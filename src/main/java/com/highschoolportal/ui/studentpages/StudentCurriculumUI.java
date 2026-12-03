@@ -1,6 +1,7 @@
 package com.highschoolportal.ui.studentpages;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
@@ -18,6 +19,7 @@ import com.highschoolportal.model.Subject;
 import com.highschoolportal.repository.StudentCurriculumRepository;
 import com.highschoolportal.services.StudentCurriculumService;
 import com.highschoolportal.services.StudentManagementService;
+import com.highschoolportal.ui.RulesDialog;
 
 public class StudentCurriculumUI extends JPanel {
 
@@ -41,6 +43,7 @@ public class StudentCurriculumUI extends JPanel {
 
         private JButton addButton;
         private JButton removeButton;
+        private JButton instructionsButton;
         private JButton confirmButton;
         private JButton backButton;
 
@@ -60,6 +63,16 @@ public class StudentCurriculumUI extends JPanel {
 
         private boolean curriculumComplete;
         private boolean academicYearEnded;
+
+        private final String ruleSet =
+            """
+                Table1: Available Optional Subjects
+                Table2: Pending Subject Selection
+                
+                1) Before clicking on 'Add Subject', you need to select a row from Table1.
+                2) Before clicking on 'Remove Subject', you need to select a row from Table2.
+            """
+        ;
 
         public StudentCurriculumUI(App app) {
 
@@ -98,6 +111,7 @@ public class StudentCurriculumUI extends JPanel {
         private void initializeComponents() {
 
                 setLayout(new BorderLayout(10, 10));
+                setBorder(new EmptyBorder(15, 12, 15, 12));
 
                 // ----------------------------------
                 // TOP BAR
@@ -199,9 +213,47 @@ public class StudentCurriculumUI extends JPanel {
 
                 addButton = new JButton("Add Subject");
 
-                addButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+                JPanel actionButtonsPanel =
+                        new JPanel(
+                                new FlowLayout(
+                                        FlowLayout.CENTER,
+                                        10,
+                                        0
+                                )
+                        );
 
-                panel.add(addButton);
+                actionButtonsPanel.add(addButton);
+                // addButtonPanel.add(viewAvailableButton);
+
+                // ----------------------------------
+                // Remove Button
+                // ----------------------------------
+
+                removeButton = new JButton("Remove Subject");
+
+                // removeButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+                // panel.add(removeButton);
+
+                // ----------------------------------
+                // Remove Button
+                // ----------------------------------
+
+                instructionsButton = new JButton("View Add/Remove Instructions");
+
+                actionButtonsPanel.add(removeButton);
+                actionButtonsPanel.add(instructionsButton);
+
+
+                // ----------------------------------
+                // Instructions Button
+                // ----------------------------------
+
+
+                panel.add(actionButtonsPanel);
+
+                // addButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+                // panel.add(addButton);
                 panel.add(Box.createVerticalStrut(10));
 
                 // ----------------------------------
@@ -249,17 +301,7 @@ public class StudentCurriculumUI extends JPanel {
                                 BorderFactory.createTitledBorder("Pending Subject Selections"));
 
                 panel.add(selectedScroll);
-                panel.add(Box.createVerticalStrut(10));
-
-                // ----------------------------------
-                // Remove Button
-                // ----------------------------------
-
-                removeButton = new JButton("Remove Subject");
-
-                removeButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-                panel.add(removeButton);
+                // panel.add(Box.createVerticalStrut(10));
 
                 // ----------------------------------
                 // Listeners
@@ -268,6 +310,10 @@ public class StudentCurriculumUI extends JPanel {
                 addButton.addActionListener(e -> handleAdd());
 
                 removeButton.addActionListener(e -> handleRemove());
+
+                instructionsButton.addActionListener(event -> {
+                     new RulesDialog(app.getCurrentFrame(), "Curriculum Edit Rules", ruleSet);
+                });
 
                 return panel;
         }
@@ -538,6 +584,9 @@ public class StudentCurriculumUI extends JPanel {
                 Subject selected = selectedList.getSelectedValue();
 
                 if (selected == null) {
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Select a subject first.");
                         return;
                 }
 
