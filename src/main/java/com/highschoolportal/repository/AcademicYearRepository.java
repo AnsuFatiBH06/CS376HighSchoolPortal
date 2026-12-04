@@ -3,6 +3,7 @@ package com.highschoolportal.repository;
 
 import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.AcademicYear;
+import com.highschoolportal.services.StudentManagementService;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -215,7 +216,20 @@ public class AcademicYearRepository {
             statement.setInt(1, academicYearID);
             statement.setInt(2, schoolID);
 
-            return statement.executeUpdate() == 1;
+            boolean success =
+                statement.executeUpdate() == 1;
+
+            if(success) {
+
+                StudentManagementService
+                        service =
+                        new StudentManagementService();
+
+                service.finalizeAcademicYear(
+                        academicYearID
+                );
+            }
+            return success;
         }
     }
 
