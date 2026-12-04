@@ -18,6 +18,9 @@ import com.highschoolportal.app.App;
 import com.highschoolportal.model.User;
 import com.highschoolportal.services.PasswordResetService;
 
+/**
+ * Lets the current user change a password using their current and replacement credentials.
+ */
 public class UpdatePasswordUI extends JPanel {
     private final App app;
     private final PasswordResetService service = new PasswordResetService();
@@ -25,6 +28,11 @@ public class UpdatePasswordUI extends JPanel {
     private final JPasswordField newPasswordField = new JPasswordField(20);
     private final JPasswordField confirmPasswordField = new JPasswordField(20);
 
+    /**
+     * Creates the password-change form and wires its navigation and update actions.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public UpdatePasswordUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -55,11 +63,23 @@ public class UpdatePasswordUI extends JPanel {
         updateButton.addActionListener(event -> updatePassword());
     }
 
+    /**
+     * Adds a labeled component to the password form at the specified row.
+     *
+     * @param panel form panel receiving the controls
+     * @param c grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed for the field
+     * @param field input component to add
+     */
     private void addField(JPanel panel, GridBagConstraints c, int row, String label, JComponent field) {
         c.gridx = 0; c.gridy = row; panel.add(new JLabel(label + ":"), c);
         c.gridx = 1; panel.add(field, c);
     }
 
+    /**
+     * Verifies the current session, submits the password change, and clears sensitive inputs.
+     */
     private void updatePassword() {
         User user = app.getCurrentUser();
         if (user == null) {

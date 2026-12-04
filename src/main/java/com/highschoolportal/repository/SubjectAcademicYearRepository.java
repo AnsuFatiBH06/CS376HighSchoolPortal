@@ -9,18 +9,33 @@ import java.util.List;
 
 import com.highschoolportal.database.MySQLConnect;
 
+/** Persists subject offerings and their student curriculum assignments. */
 public class SubjectAcademicYearRepository {
+    /** Academic-year choice with a display label for manager forms. */
     public record AcademicYearOption(int academicYearID, String displayName) {
+        /**
+         * Returns the academic-year label used by selection controls.
+         *
+         * @return display name
+         */
         @Override
         public String toString() {
             return displayName;
         }
     }
 
+    /** Creates the repository with its default database connection source. */
     public SubjectAcademicYearRepository() {
         
     }
 
+    /**
+     * Lists academic years belonging to the manager's school.
+     *
+     * @param managerID manager identifier
+     * @return academic-year options ordered by name
+     * @throws SQLException if the query or result mapping fails
+     */
     public List<AcademicYearOption> listAcademicYearsForManager(int managerID) throws SQLException {
         List<AcademicYearOption> options = new ArrayList<>();
 
@@ -154,6 +169,21 @@ public class SubjectAcademicYearRepository {
     //     }
     // }
 
+    /**
+     * Creates a subject offering after checking ownership and uniqueness. For core
+     * offerings, also creates curriculum details for students already enrolled.
+     *
+     * @param managerID manager performing the assignment
+     * @param subjectID subject to offer
+     * @param academicYearID academic year receiving the offering
+     * @param isCore whether the subject is core
+     * @param passMark minimum passing mark
+     * @param maxMark maximum mark
+     * @param examSeriesNumber number of exam series
+     * @return {@code true} when the offering is created and committed
+     * @throws SQLException if the assignment exists, ownership is invalid, or database
+     *         operations fail
+     */
     public boolean assignSubject(
         int managerID,
         int subjectID,
@@ -327,6 +357,14 @@ public class SubjectAcademicYearRepository {
         }
     }
 
+    /**
+     * Adds the new core offering to every existing enrollment in the academic year.
+     *
+     * @param connection transaction connection
+     * @param academicYearID academic year receiving the core offering
+     * @param subjectAcademicYearID newly created offering identifier
+     * @throws SQLException if enrollment lookup or batch insertion fails
+     */
     private void assignCoreSubjectToStudents(
         Connection connection,
         int academicYearID,
@@ -404,6 +442,14 @@ public class SubjectAcademicYearRepository {
         }
     }
 
+    /**
+     * Checks whether a subject is already assigned to an academic year.
+     *
+     * @param subjectID subject identifier
+     * @param academicYearID academic-year identifier
+     * @return {@code true} when the offering exists
+     * @throws SQLException if the query fails
+     */
     public boolean assignmentExists(int subjectID, int academicYearID) throws SQLException {
         String sql = """
                 SELECT 1
@@ -425,6 +471,15 @@ public class SubjectAcademicYearRepository {
         }
     }
 
+    /**
+     * Checks that the manager, subject, and academic year all belong to one school.
+     *
+     * @param managerID manager identifier
+     * @param subjectID subject identifier
+     * @param academicYearID academic-year identifier
+     * @return {@code true} when all three records share the manager's school
+     * @throws SQLException if the ownership query fails
+     */
     public boolean managerOwnsSubjectAndAcademicYear(int managerID, int subjectID, int academicYearID) throws SQLException {
         String sql = """
                 SELECT 1

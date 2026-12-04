@@ -10,6 +10,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Verifies curriculum reads, confirmation rules, and rollback against an opt-in test database. */
 @EnabledIfEnvironmentVariable(named = "HSPS_IT_SHARED_DB_ACK", matches = "I_ACCEPT_SHARED_DB_WRITES")
 class StudentCurriculumRepositoryIntegrationTest {
 
@@ -22,6 +23,7 @@ class StudentCurriculumRepositoryIntegrationTest {
 
     private final List<Fixture> fixtures = new ArrayList<>();
 
+    /** Identifies a generated fixture row for exact cleanup. */
     private record Fixture(String table, String key, int id) {
     }
 
@@ -37,10 +39,17 @@ class StudentCurriculumRepositoryIntegrationTest {
 
     private boolean verified;
 
+    /** Opens the configured shared test database connection.
+     * @return an open database connection
+     * @throws SQLException if connection creation fails
+     */
     private Connection open() throws SQLException {
         return DriverManager.getConnection(URL, user, password);
     }
 
+    /** Creates a student, academic year, and core and optional subject offerings.
+     * @throws SQLException if fixture setup fails
+     */
     @BeforeEach
     void setup() throws SQLException {
 
@@ -148,6 +157,12 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Inserts a school fixture.
+     * @param c connection used for insertion
+     * @param suffix unique suffix for fixture values
+     * @return generated school ID
+     * @throws SQLException if insertion fails
+     */
     private int school(Connection c, String suffix) throws SQLException {
         return insert(
                 c,
@@ -161,6 +176,11 @@ class StudentCurriculumRepositoryIntegrationTest {
                 "Approved");
     }
 
+    /** Inserts active student credentials for the curriculum fixture.
+     * @param c connection used for insertion
+     * @return generated credentials ID
+     * @throws SQLException if insertion fails
+     */
     private int credentials(Connection c) throws SQLException {
         return insert(
                 c,
@@ -173,6 +193,14 @@ class StudentCurriculumRepositoryIntegrationTest {
                 "Active");
     }
 
+    /** Inserts a subject under the given school.
+     * @param c connection used for insertion
+     * @param schoolID owning school ID
+     * @param code subject code
+     * @param name subject name
+     * @return generated subject ID
+     * @throws SQLException if insertion fails
+     */
     private int subject(
             Connection c,
             int schoolID,
@@ -189,6 +217,14 @@ class StudentCurriculumRepositoryIntegrationTest {
                 name);
     }
 
+    /** Creates an academic-year offering and marks whether it is core.
+     * @param c connection used for insertion
+     * @param subjectID subject being offered
+     * @param yearID academic year
+     * @param core whether the offering is a core subject
+     * @return generated offering ID
+     * @throws SQLException if insertion fails
+     */
     private int offering(
             Connection c,
             int subjectID,
@@ -205,6 +241,15 @@ class StudentCurriculumRepositoryIntegrationTest {
                 core);
     }
 
+    /** Inserts a row and tracks its generated key for cleanup.
+     * @param c connection used for insertion
+     * @param table table receiving the row
+     * @param key generated-key column
+     * @param columns columns to populate
+     * @param values bound insert values
+     * @return generated row ID
+     * @throws SQLException if insertion or key retrieval fails
+     */
     private int insert(
             Connection c,
             String table,
@@ -239,6 +284,11 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Executes a parameterized fixture update.
+     * @param sql SQL update statement
+     * @param values bound update values
+     * @throws SQLException if the update fails
+     */
     private void update(String sql, Object... values) throws SQLException {
 
         try (Connection c = open();
@@ -252,6 +302,10 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Counts detail rows attached to the fixture enrollment.
+     * @return current detail-row count
+     * @throws SQLException if the query fails
+     */
     private int detailCount() throws SQLException {
 
         String sql = """
@@ -272,6 +326,10 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Reads the curriculum-complete flag from the fixture enrollment.
+     * @return true if the enrollment is marked complete
+     * @throws SQLException if the query fails
+     */
     private boolean curriculumComplete() throws SQLException {
 
         try (Connection c = open();
@@ -291,6 +349,10 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Directly selects an optional offering for use in test preconditions.
+     * @param subjectID subject to select
+     * @throws SQLException if lookup or insertion fails
+     */
     private void addSelectedOptional(int subjectID) throws SQLException {
 
         int offeringID;
@@ -328,6 +390,9 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Removes enrollment details and all tracked fixture rows.
+     * @throws SQLException if cleanup fails
+     */
     @AfterEach
     void cleanup() throws SQLException {
 
@@ -373,6 +438,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         }
     }
 
+    /** Verifies core, selected, and available optional subjects are distinguished. */
     @Test
     void retrievesCoreSelectedAndAvailableSubjects() throws SQLException {
 
@@ -412,6 +478,7 @@ class StudentCurriculumRepositoryIntegrationTest {
                         .anyMatch(s -> s.getSubjectID() == optionalOne));
     }
 
+    /** Verifies curriculum requirements and initial completion state are reported. */
     @Test
     void retrievesCurriculumRequirements() throws SQLException {
 
@@ -424,6 +491,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertNotNull(info.academicYearName());
     }
 
+    /** Verifies valid optional selections are persisted and mark the curriculum complete. */
     @Test
     void confirmsValidOptionalSubjectSelection() throws SQLException {
 
@@ -447,6 +515,7 @@ class StudentCurriculumRepositoryIntegrationTest {
                 repo.getAvailableOptionals(student, academicYear).isEmpty());
     }
 
+    /** Verifies selections below the configured minimum are rejected without changes. */
     @Test
     void rejectsSelectionBelowMinimum() {
 
@@ -458,6 +527,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertEquals(1, assertDoesNotThrow(this::detailCount));
     }
 
+    /** Verifies selections above the configured maximum are rejected without changes. */
     @Test
     void rejectsSelectionAboveMaximum() {
 
@@ -472,6 +542,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertFalse(assertDoesNotThrow(this::curriculumComplete));
     }
 
+    /** Verifies duplicate selected subject IDs are rejected without changes. */
     @Test
     void rejectsDuplicateSubjectIDs() {
 
@@ -485,6 +556,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertEquals(1, assertDoesNotThrow(this::detailCount));
     }
 
+    /** Verifies subjects from another school cannot be selected. */
     @Test
     void rejectsForeignSchoolSubject() {
 
@@ -499,6 +571,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertFalse(assertDoesNotThrow(this::curriculumComplete));
     }
 
+    /** Verifies a subject already selected for the enrollment cannot be selected again. */
     @Test
     void rejectsAlreadySelectedSubject() throws SQLException {
 
@@ -515,6 +588,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertFalse(curriculumComplete());
     }
 
+    /** Verifies an ended academic year prevents curriculum confirmation. */
     @Test
     void rejectsEndedAcademicYear() throws SQLException {
 
@@ -533,6 +607,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertFalse(curriculumComplete());
     }
 
+    /** Verifies an already completed curriculum cannot be confirmed again. */
     @Test
     void rejectsAlreadyCompletedCurriculum() throws SQLException {
 
@@ -554,6 +629,7 @@ class StudentCurriculumRepositoryIntegrationTest {
         assertEquals(1, detailCount());
     }
 
+    /** Verifies invalid student IDs, year IDs, and null selections are rejected. */
     @Test
     void rejectsInvalidStudentOrAcademicYearIDs() {
 
@@ -573,6 +649,7 @@ class StudentCurriculumRepositoryIntegrationTest {
                         student, academicYear, null));
     }
 
+    /** Verifies a later invalid subject rolls back earlier selections in the request. */
     @Test
     void rollsBackPartialSelectionWhenLaterSubjectIsInvalid() throws SQLException {
 

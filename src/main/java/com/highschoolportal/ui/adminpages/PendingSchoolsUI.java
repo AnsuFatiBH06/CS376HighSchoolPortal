@@ -10,17 +10,30 @@ import java.awt.event.ComponentEvent;
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.SchoolAdministrationService;
 
+/**
+ * Lists pending school registrations and provides approval and rejection actions.
+ */
 public class PendingSchoolsUI extends JPanel {
     private final App app;
     private final SchoolAdministrationService service = new SchoolAdministrationService();
     private JTable schoolsTable;
     private DefaultTableModel tableModel;
 
+    /**
+     * Creates the pending-schools view and reloads its records when displayed.
+     *
+     * @param app application controller used for page navigation
+     */
     public PendingSchoolsUI(App app) {
         this.app = app;
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Reloads pending schools when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshSchools();
@@ -28,6 +41,9 @@ public class PendingSchoolsUI extends JPanel {
         });
     }
 
+    /**
+     * Builds the page controls and a sortable, read-only pending-schools table.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -62,6 +78,13 @@ public class PendingSchoolsUI extends JPanel {
                         },
                         0
                 ) {
+        /**
+         * Prevents edits to pending school records in the table.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because records are managed through the action dialog
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -81,6 +104,9 @@ public class PendingSchoolsUI extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /**
+     * Applies the selected approval or rejection action, including required confirmations.
+     */
     private void handleAction() {
         int row = schoolsTable.getSelectedRow();
 
@@ -142,6 +168,9 @@ public class PendingSchoolsUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads pending school records from the administration service.
+     */
     private void refreshSchools() {
         try {
             tableModel.setRowCount(0);
@@ -165,6 +194,13 @@ public class PendingSchoolsUI extends JPanel {
         }
     }
 
+    /**
+     * Shows a yes/no confirmation dialog for an administrative action.
+     *
+     * @param message confirmation message displayed to the administrator
+     * @param title dialog title
+     * @return the option selected by the administrator
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -174,6 +210,11 @@ public class PendingSchoolsUI extends JPanel {
         );
     }
 
+    /**
+     * Collects up to three rejection reasons and requires at least one when submitted.
+     *
+     * @return the entered reasons, or {@code null} if cancelled or no reason was supplied
+     */
     private String[] fillRejectionMessages() {
         JTextField reason1 = new JTextField(25);
         JTextField reason2 = new JTextField(25);

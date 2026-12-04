@@ -10,17 +10,30 @@ import java.awt.event.ComponentEvent;
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.SuperManagerService;
 
+/**
+ * Displays approved school super managers in a sortable, read-only table.
+ */
 public class ApprovedSuperManagersUI extends JPanel {
     private final App app;
     private final SuperManagerService service = new SuperManagerService();
     private JTable managersTable;
     private DefaultTableModel tableModel;
 
+    /**
+     * Creates the approved-manager view and refreshes it when displayed.
+     *
+     * @param app application controller used for page navigation
+     */
     public ApprovedSuperManagersUI(App app) {
         this.app = app;
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Reloads the approved managers when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshManagers();
@@ -28,6 +41,9 @@ public class ApprovedSuperManagersUI extends JPanel {
         });
     }
 
+    /**
+     * Creates the page layout, read-only manager table, and back navigation.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -57,6 +73,13 @@ public class ApprovedSuperManagersUI extends JPanel {
                         },
                         0
                 ) {
+            /**
+             * Keeps manager records read-only in this view.
+             *
+             * @param row model row being queried
+             * @param column model column being queried
+             * @return {@code false} because manager records are not editable here
+             */
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -76,6 +99,9 @@ public class ApprovedSuperManagersUI extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /**
+     * Replaces the table contents with the currently approved super managers.
+     */
     private void refreshManagers() {
         try {
             tableModel.setRowCount(0);

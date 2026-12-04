@@ -12,6 +12,18 @@ public class PasswordResetRequest {
     private final String status;
     private final LocalDateTime requestedAt;
 
+    /**
+     * Creates a password-reset request summary.
+     *
+     * @param requestID request identifier
+     * @param credentialsID account credentials identifier
+     * @param firstName requester's first name
+     * @param lastName requester's last name
+     * @param email requester's email address
+     * @param role requester's account role
+     * @param status current request status
+     * @param requestedAt time the request was submitted
+     */
     public PasswordResetRequest(int requestID, int credentialsID, String firstName,
             String lastName, String email, String role, String status,
             LocalDateTime requestedAt) {
@@ -25,12 +37,20 @@ public class PasswordResetRequest {
         this.requestedAt = requestedAt;
     }
 
+    /** @return the request identifier */
     public int getRequestID() { return requestID; }
+    /** @return the account credentials identifier */
     public int getCredentialsID() { return credentialsID; }
+    /** @return the requester's first name */
     public String getFirstName() { return firstName; }
+    /** @return the requester's last name */
     public String getLastName() { return lastName; }
+    /** @return the requester's email address */
     public String getEmail() { return email; }
+    /** @return the requester's account role */
     public String getRole() { return role; }
+    /** @return the current request status */
     public String getStatus() { return status; }
+    /** @return the time the request was submitted */
     public LocalDateTime getRequestedAt() { return requestedAt; }
 }

@@ -11,7 +11,15 @@ import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.Manager;
 import com.highschoolportal.model.Manager.SuperManagerStatus;
 
+/** Reads and updates manager super-manager request statuses. */
 public class ManagerRepository {
+    /**
+     * Marks a manager's super-manager status as pending.
+     *
+     * @param manager manager submitting the request
+     * @return {@code true} if exactly one manager record was updated
+     * @throws SQLException if the database update fails
+     */
     public boolean requestSuperManagerStatus(Manager manager) throws SQLException {
         String sql =
         """
@@ -29,6 +37,12 @@ public class ManagerRepository {
         }
     }
 
+    /**
+     * Lists managers whose super-manager status is pending.
+     *
+     * @return pending managers
+     * @throws SQLException if the query fails
+     */
     public List<Manager> findPendingSuperManagers() throws SQLException {
         String sql =
                 """
@@ -40,6 +54,12 @@ public class ManagerRepository {
         return getManagers(sql);
     }
 
+    /**
+     * Lists managers whose super-manager status is approved.
+     *
+     * @return approved managers
+     * @throws SQLException if the query fails
+     */
     public List<Manager> findApprovedSuperManagers() throws SQLException {
         String sql =
                 """
@@ -51,6 +71,13 @@ public class ManagerRepository {
         return getManagers(sql);
     }
 
+    /**
+     * Changes a manager's super-manager status to approved.
+     *
+     * @param managerID manager to approve
+     * @return {@code true} if exactly one manager record was updated
+     * @throws SQLException if the database update fails
+     */
     public boolean approveSuperManager(int managerID) throws SQLException {
         String sql =
                 """
@@ -68,6 +95,13 @@ public class ManagerRepository {
         }
     }
 
+    /**
+     * Clears a manager's super-manager status after rejection.
+     *
+     * @param managerID manager to reject
+     * @return {@code true} if exactly one manager record was updated
+     * @throws SQLException if the database update fails
+     */
     public boolean rejectSuperManager(int managerID) throws SQLException {
         String sql =
                 """
@@ -85,6 +119,13 @@ public class ManagerRepository {
         }
     }
 
+    /**
+     * Maps query results to manager models, preserving nullable school assignments.
+     *
+     * @param sql SQL query selecting manager records
+     * @return mapped managers
+     * @throws SQLException if the query or result mapping fails
+     */
     private List<Manager> getManagers(String sql) throws SQLException {
         List<Manager> managers = new ArrayList<>();
 

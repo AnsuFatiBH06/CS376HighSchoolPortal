@@ -43,6 +43,9 @@ class TeacherRepositoryIntegrationTest {
     private int managerA, managerB, schoolA, schoolB, offeringA;
     private String domainA;
 
+    /** Verifies the configured test database and creates tracked school fixtures.
+     * @throws SQLException if database verification or fixture setup fails
+     */
     @BeforeEach
     void setUp() throws SQLException {
         url = System.getenv("HSPS_IT_URL");
@@ -78,6 +81,9 @@ class TeacherRepositoryIntegrationTest {
         offeringIds.add(offeringA);
     }
 
+    /** Deletes only rows created and tracked by this integration test.
+     * @throws SQLException if fixture cleanup fails
+     */
     @AfterEach
     void cleanUp() throws SQLException {
         // Delete ONLY rows whose IDs this test created. No TRUNCATE or DROP.
@@ -95,6 +101,7 @@ class TeacherRepositoryIntegrationTest {
         }
     }
 
+    /** Verifies teacher creation stores credentials and associates the school. */
     @Test
     void createsTeacherWithCredentialsAndSchoolAssociation() throws SQLException {
         var created = repository.createForManager(managerA, "John", "Smith", "john@" + domainA,
@@ -109,6 +116,7 @@ class TeacherRepositoryIntegrationTest {
                 created.credentialsID()));
     }
 
+    /** Verifies duplicate email is rejected without creating extra credentials. */
     @Test
     void rejectsDuplicateEmailWithoutCreatingCredentials() throws SQLException {
         String email = "duplicate@" + domainA;
@@ -121,6 +129,7 @@ class TeacherRepositoryIntegrationTest {
         assertEquals(before, count("SELECT COUNT(*) FROM Credentials"));
     }
 
+    /** Verifies a manager cannot assign a teacher from another school. */
     @Test
     void rejectsCrossSchoolAssignmentAndPreservesExistingValue() throws SQLException {
         var teacherB = createTrackedTeacher(managerB, "teacher-b@schoolb-" +
@@ -131,6 +140,7 @@ class TeacherRepositoryIntegrationTest {
                 "WHERE SubjectAcademicYearID = ? AND TeacherID IS NOT NULL", offeringA));
     }
 
+    /** Verifies an inactive manager cannot create or assign teachers. */
     @Test
     void refusesInactiveManagerForCreationAndAssignment() throws SQLException {
         var teacher = createTrackedTeacher(managerA, "valid@" + domainA);
@@ -143,6 +153,7 @@ class TeacherRepositoryIntegrationTest {
         assertEquals(before, count("SELECT COUNT(*) FROM Credentials"));
     }
 
+    /** Verifies a failed teacher insert rolls back its preceding credentials insert. */
     @Test
     void rollsBackCredentialsWhenTeacherInsertFails() throws SQLException {
         // FName NOT NULL: deliberately fail AFTER the credentials INSERT.
@@ -153,6 +164,7 @@ class TeacherRepositoryIntegrationTest {
         assertEquals(0, count("SELECT COUNT(*) FROM Teacher WHERE Email = ?", "rollback@" + domainA));
     }
 
+    /** Verifies a manager can replace an offering's teacher within the same school. */
     @Test
     void allowsReassignmentWithinSameSchool() throws SQLException {
         var a = createTrackedTeacher(managerA, "first@" + domainA);
@@ -163,6 +175,12 @@ class TeacherRepositoryIntegrationTest {
                 "WHERE SubjectAcademicYearID = ? AND TeacherID = ?", offeringA, b.teacherID()));
     }
 
+    /** Creates a teacher and records its generated IDs for cleanup.
+     * @param managerId manager creating the teacher
+     * @param email unique teacher email
+     * @return created teacher and credential identifiers
+     * @throws SQLException if teacher creation fails
+     */
     private TeacherRepository.CreatedTeacher createTrackedTeacher(int managerId, String email) throws SQLException {
         var created = repository.createForManager(managerId, "Test", "Teacher", email,
                 LocalDate.of(1990, 1, 1), "dummy-hash");
@@ -171,10 +189,19 @@ class TeacherRepositoryIntegrationTest {
         return created;
     }
 
+    /** Extracts the unique suffix embedded in a generated school domain.
+     * @param domain generated school domain
+     * @return the domain's unique suffix
+     */
     private String extractSuffix(String domain) {
         return domain.substring("schoola-".length(), domain.length() - ".example".length());
     }
 
+    /** Updates the manager's credential status for authorization tests.
+     * @param managerId manager to update
+     * @param status new credential status
+     * @throws SQLException if the update fails
+     */
     private void setManagerStatus(int managerId, String status) throws SQLException {
         try (Connection c = open(); PreparedStatement p = c.prepareStatement(
                 "UPDATE Credentials SET Status = ? WHERE CredentialsID = " +
@@ -185,6 +212,13 @@ class TeacherRepositoryIntegrationTest {
         }
     }
 
+    /** Creates a school fixture and tracks it for teardown.
+     * @param name school name
+     * @param domain school email domain
+     * @param status school status
+     * @return generated school ID
+     * @throws SQLException if insertion fails
+     */
     private int createSchool(String name, String domain, String status) throws SQLException {
         int id = insert("INSERT INTO School (Name,Email,EmailDomain,Address,Status) VALUES (?,?,?,?,?)",
                 name, "office@" + domain, domain, "Test address", status);
@@ -192,6 +226,13 @@ class TeacherRepositoryIntegrationTest {
         return id;
     }
 
+    /** Creates a manager and matching credentials, tracking both records.
+     * @param schoolId manager's school ID
+     * @param email manager email
+     * @param status credentials status
+     * @return generated manager ID
+     * @throws SQLException if either insert fails
+     */
     private int createManager(int schoolId, String email, String status) throws SQLException {
         int cred = insert("INSERT INTO Credentials (PasswordHash,Role,Status) VALUES (?,'Manager',?)",
                 "dummy-hash", status);
@@ -202,10 +243,20 @@ class TeacherRepositoryIntegrationTest {
         return manager;
     }
 
+    /** Opens the configured shared test database.
+     * @return open connection
+     * @throws SQLException if connection creation fails
+     */
     private Connection open() throws SQLException {
         return DriverManager.getConnection(url, username, password);
     }
 
+    /** Executes an insert and returns its generated key.
+     * @param sql parameterized insert statement
+     * @param parameters values bound to the statement
+     * @return generated row ID
+     * @throws SQLException if the insert or key retrieval fails
+     */
     private int insert(String sql, Object... parameters) throws SQLException {
         try (Connection c = open(); PreparedStatement p = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(p, parameters);
@@ -217,6 +268,12 @@ class TeacherRepositoryIntegrationTest {
         }
     }
 
+    /** Returns the first count value from a parameterized query.
+     * @param sql parameterized count query
+     * @param parameters values bound to the query
+     * @return count returned by the query
+     * @throws SQLException if the query fails
+     */
     private int count(String sql, Object... parameters) throws SQLException {
         try (Connection c = open(); PreparedStatement p = c.prepareStatement(sql)) {
             bind(p, parameters);
@@ -227,10 +284,22 @@ class TeacherRepositoryIntegrationTest {
         }
     }
 
+    /** Binds values to a prepared statement in positional order.
+     * @param p prepared statement to populate
+     * @param values parameter values
+     * @throws SQLException if any parameter cannot be bound
+     */
     private static void bind(PreparedStatement p, Object... values) throws SQLException {
         for (int i = 0; i < values.length; i++) p.setObject(i + 1, values[i]);
     }
 
+    /** Deletes each tracked fixture ID from its table.
+     * @param c connection used for deletion
+     * @param table fixture table
+     * @param key ID column
+     * @param ids generated fixture IDs to remove
+     * @throws SQLException if deletion fails
+     */
     private static void delete(Connection c, String table, String key, List<Integer> ids) throws SQLException {
         try (PreparedStatement p = c.prepareStatement("DELETE FROM " + table + " WHERE " + key + " = ?")) {
             for (int id : ids) {

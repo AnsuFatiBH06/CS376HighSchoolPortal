@@ -20,6 +20,9 @@ import com.highschoolportal.app.App;
 import com.highschoolportal.model.SubjectStudent;
 import com.highschoolportal.services.TeachingService;
 
+/**
+ * Lists students enrolled in a subject offering assigned to the current teacher.
+ */
 public class TeacherSubjectStudentsUI extends JPanel {
 
     private final App app;
@@ -32,6 +35,13 @@ public class TeacherSubjectStudentsUI extends JPanel {
     private final DefaultTableModel model = new DefaultTableModel(new Object[]{
         "Student ID", "Student Name", "Email"
     }, 0) {
+        /**
+         * Prevents edits to enrolled-student rows.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because student details are displayed only
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -40,6 +50,11 @@ public class TeacherSubjectStudentsUI extends JPanel {
 
     private final JTable table = new JTable(model);
 
+    /**
+     * Creates the enrolled-students page and its subject selector.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public TeacherSubjectStudentsUI(App app) {
         this.app = app;
 
@@ -82,6 +97,11 @@ public class TeacherSubjectStudentsUI extends JPanel {
         refreshButton.addActionListener(event -> loadSubjects());
 
         addComponentListener(new java.awt.event.ComponentAdapter() {
+            /**
+             * Clears stale records and reloads subject offerings when the page is shown.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(java.awt.event.ComponentEvent event) {
                 if (app.getCurrentUser() != null) {
@@ -94,6 +114,9 @@ public class TeacherSubjectStudentsUI extends JPanel {
         });
     }
 
+    /**
+     * Loads subject offerings assigned to the current teacher.
+     */
     private void loadSubjects() {
         model.setRowCount(0);
         try {
@@ -124,6 +147,9 @@ public class TeacherSubjectStudentsUI extends JPanel {
         }
     }
 
+    /**
+     * Loads and displays students enrolled in the selected subject offering.
+     */
     private void viewStudents() {
         String selectedSubject = (String) subjectBox.getSelectedItem();
 

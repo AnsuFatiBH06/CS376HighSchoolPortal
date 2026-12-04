@@ -12,7 +12,16 @@ import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.Manager;
 import com.highschoolportal.model.School;
 
+/** Persists school registration, approval, rejection, and deletion operations. */
 public class SchoolRepository {
+    /**
+     * Inserts a pending school and assigns it to the manager within one transaction.
+     *
+     * @param school school details to insert
+     * @param manager manager to associate with the new school
+     * @return {@code true} when both changes commit successfully
+     * @throws SQLException if an insert, update, rollback, or connection operation fails
+     */
     public boolean insertPendingSchool(School school, Manager manager) throws SQLException {
         Connection connection = null;
 
@@ -96,6 +105,12 @@ public class SchoolRepository {
         }
     }
 
+    /**
+     * Lists schools whose status is approved.
+     *
+     * @return approved schools
+     * @throws SQLException if the query or row mapping fails
+     */
     public List<School> findApprovedSchools() throws SQLException {
         String sql = """
                 SELECT *
@@ -106,6 +121,12 @@ public class SchoolRepository {
         return getSchools(sql);
     }
 
+    /**
+     * Lists schools awaiting approval.
+     *
+     * @return pending schools
+     * @throws SQLException if the query or row mapping fails
+     */
     public List<School> findPendingSchools() throws SQLException {
         String sql = """
                 SELECT *
@@ -116,6 +137,12 @@ public class SchoolRepository {
         return getSchools(sql);
     }
 
+    /**
+     * Lists schools whose status is rejected.
+     *
+     * @return rejected schools
+     * @throws SQLException if the query or row mapping fails
+     */
     public List<School> findRejectedSchools() throws SQLException {
         String sql = """
                 SELECT *
@@ -126,6 +153,13 @@ public class SchoolRepository {
         return getSchools(sql);
     }
 
+    /**
+     * Changes a school's status to approved.
+     *
+     * @param schoolID school identifier
+     * @return {@code true} if exactly one record was changed
+     * @throws SQLException if the update fails
+     */
     public boolean approveSchool(int schoolID) throws SQLException {
         String sql = """
                 UPDATE School
@@ -142,6 +176,14 @@ public class SchoolRepository {
         }
     }
 
+    /**
+     * Rejects a school and detaches its managers in one transaction.
+     *
+     * @param schoolID school identifier
+     * @return {@code true} if the school was rejected; {@code false} if no school
+     *         record was updated
+     * @throws SQLException if the transaction fails
+     */
     public boolean rejectSchool(int schoolID) throws SQLException {
         String rejectSchoolSql =
                 """
@@ -238,6 +280,15 @@ public class SchoolRepository {
     }
 }
 
+    /**
+     * Deletes a school and its school-owned records while retaining manager accounts.
+     *
+     * @param schoolID school to delete
+     * @param managerID manager required to own the school
+     * @return {@code true} if deletion commits, otherwise {@code false} when ownership
+     *         does not match
+     * @throws SQLException if a dependent-row cleanup or deletion fails
+     */
     public boolean deleteSchoolAndRetainManager(
             int schoolID,
             int managerID) throws SQLException {
@@ -445,6 +496,15 @@ public class SchoolRepository {
         }
     }
 
+    /**
+     * Executes a parameterized update and binds each integer parameter in order.
+     *
+     * @param connection active transaction connection
+     * @param sql update statement with integer placeholders
+     * @param parameters parameter values to bind
+     * @return number of rows changed
+     * @throws SQLException if preparation, binding, or execution fails
+     */
     private int executeUpdate(
             Connection connection,
             String sql,
@@ -460,6 +520,13 @@ public class SchoolRepository {
         }
     }
 
+    /**
+     * Maps query results to school models.
+     *
+     * @param sql SQL query selecting school rows
+     * @return matching schools
+     * @throws SQLException if the query or row mapping fails
+     */
     private List<School> getSchools(String sql) throws SQLException {
         List<School> schools = new ArrayList<>();
 

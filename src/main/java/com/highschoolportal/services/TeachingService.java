@@ -20,9 +20,18 @@ import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.StudentTeachingMaterial;
 import com.highschoolportal.model.SubjectStudent;
 
+/** Provides enrollment, weekly teaching material, and subject-offering operations. */
 public class TeachingService {
 
-    // Returns students enrolled in a subject taught by a teacher
+    /**
+     * Lists students enrolled in the specified subject offering taught by the teacher.
+     *
+     * @param teacherID logged-in teacher identifier
+     * @param subjectAcademicYearID subject offering identifier
+     * @return enrolled students with names and email addresses
+     * @throws IllegalArgumentException if either identifier is not positive
+     * @throws SQLException if the student list cannot be retrieved
+     */
     public List<SubjectStudent> getEnrolledStudents(int teacherID, int subjectAcademicYearID)
     throws SQLException {
 
@@ -75,7 +84,15 @@ public class TeachingService {
             return students;
     }
 
-    // Validates the details for uploading a weekly teaching material
+    /**
+     * Validates teacher, offering, week, and PDF filename before an upload.
+     *
+     * @param teacherID teacher identifier
+     * @param subjectAcademicYearID subject offering identifier
+     * @param weekNumber teaching week number
+     * @param fileName selected filename
+     * @return {@code null} if valid, otherwise a validation message
+     */
     static String validateTeachingMaterialUpload(int teacherID,
                                                  int subjectAcademicYearID,
                                                  int weekNumber,
@@ -109,7 +126,18 @@ public class TeachingService {
         return null;
     }
 
-    // Uploading pdf teaching material for a subject
+    /**
+     * Copies a PDF into the teaching-materials directory and records its path.
+     *
+     * @param teacherID uploading teacher identifier
+     * @param subjectAcademicYearID subject offering receiving the material
+     * @param weekNumber week associated with the material
+     * @param pdfFile source PDF file
+     * @return success message describing the uploaded week
+     * @throws IllegalArgumentException if upload details are invalid or the teacher is unassigned
+     * @throws SQLException if assignment verification or database insertion fails
+     * @throws IOException if the upload directory or file cannot be accessed
+     */
     public String uploadTeachingMaterial(int teacherID, int subjectAcademicYearID, int weekNumber, File pdfFile)
     throws SQLException, IOException {
 
@@ -167,7 +195,14 @@ public class TeachingService {
             return "Teaching material uploaded successfully for week " + weekNumber + "!";
     }
 
-    // Checks that a teacher is assigned to the selected subject
+    /**
+     * Verifies that the teacher is assigned to the selected subject offering.
+     *
+     * @param teacherID teacher identifier
+     * @param subjectAcademicYearID subject offering identifier
+     * @throws IllegalArgumentException if no matching assignment exists
+     * @throws SQLException if the assignment cannot be checked
+     */
     private void ensureTeacherAssignedToSubject(int teacherID, int subjectAcademicYearID)
         throws SQLException {
 
@@ -193,7 +228,15 @@ public class TeachingService {
         }
     }
 
-    // Returns weekly teaching materials for a subject that a student is enrolled in
+    /**
+     * Lists weekly teaching materials after verifying the student's enrollment.
+     *
+     * @param studentID logged-in student identifier
+     * @param subjectAcademicYearID subject offering identifier
+     * @return teaching materials ordered by week
+     * @throws IllegalArgumentException if an ID is invalid or the student is not enrolled
+     * @throws SQLException if enrollment or material data cannot be retrieved
+     */
     public List<StudentTeachingMaterial> getStudentTeachingMaterials(
         int studentID, int subjectAcademicYearID) throws SQLException {
 
@@ -255,7 +298,17 @@ public class TeachingService {
         return materials;
     }
 
-    // Returns the pdf file for a teaching material
+    /**
+     * Resolves a teaching material's PDF after checking the student's enrollment.
+     *
+     * @param studentID logged-in student identifier
+     * @param materialID material identifier
+     * @return existing PDF file associated with the material
+     * @throws IllegalArgumentException if an ID is invalid, the material is missing,
+     *         or the student is not enrolled in its subject
+     * @throws SQLException if enrollment or material data cannot be retrieved
+     * @throws IOException if the stored PDF no longer exists
+     */
     public File downloadTeachingMaterial(int studentID, int materialID)
             throws SQLException, IOException {
 
@@ -307,7 +360,14 @@ public class TeachingService {
         return pdfFile;
     }
 
-    // Checks that a student is enrolled in the selected subject
+    /**
+     * Verifies that a student has an enrollment detail for the subject offering.
+     *
+     * @param studentID student identifier
+     * @param subjectAcademicYearID subject offering identifier
+     * @throws IllegalArgumentException if the student is not enrolled
+     * @throws SQLException if enrollment cannot be checked
+     */
     private void ensureStudentEnrolledInSubject(int studentID,
                                                 int subjectAcademicYearID)
             throws SQLException {
@@ -337,7 +397,14 @@ public class TeachingService {
         }
     }
 
-    // Gets the subjects assigned to a teacher
+    /**
+     * Lists a teacher's assigned offerings keyed by offering ID and display label.
+     *
+     * @param teacherID logged-in teacher identifier
+     * @return offerings assigned to the teacher
+     * @throws IllegalArgumentException if the teacher ID is not positive
+     * @throws SQLException if offerings cannot be retrieved
+     */
     public Map<Integer, String> getTeacherSubjectOfferings(int teacherID)
         throws SQLException {
 
@@ -378,7 +445,14 @@ public class TeachingService {
     return offerings;
 }
 
-// Gets subjects a student is enrolled in
+/**
+ * Lists the student's enrolled offerings keyed by offering ID and display label.
+ *
+ * @param studentID logged-in student identifier
+ * @return offerings in which the student is enrolled
+ * @throws IllegalArgumentException if the student ID is not positive
+ * @throws SQLException if offerings cannot be retrieved
+ */
 public Map<Integer, String> getStudentSubjectOfferings(int studentID)
         throws SQLException {
 

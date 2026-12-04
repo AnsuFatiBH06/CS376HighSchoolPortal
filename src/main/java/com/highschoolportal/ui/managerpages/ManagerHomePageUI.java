@@ -21,6 +21,9 @@ import com.highschoolportal.services.SchoolAdministrationService;
 import com.highschoolportal.services.SuperManagerService;
 import com.highschoolportal.ui.PageNames;
 
+/**
+ * Presents school managers with navigation and school-account management actions.
+ */
 public class ManagerHomePageUI extends JPanel {
 
         private final App app;
@@ -40,11 +43,21 @@ public class ManagerHomePageUI extends JPanel {
 
         private final SchoolAdministrationService schoolAdministrationService = new SchoolAdministrationService();
 
+        /**
+         * Creates the manager dashboard and updates school-dependent controls when shown.
+         *
+         * @param app application controller for navigation, session access, and logout
+         */
         public ManagerHomePageUI(App app) {
                 this.app = app;
                 initializeComponents();
 
                 addComponentListener(new ComponentAdapter() {
+                        /**
+                         * Refreshes the enabled state of school actions when the page appears.
+                         *
+                         * @param event component visibility event
+                         */
                         @Override
                         public void componentShown(ComponentEvent event) {
                                 updateSchoolButtons();
@@ -52,6 +65,9 @@ public class ManagerHomePageUI extends JPanel {
                 });
         }
 
+        /**
+         * Builds dashboard buttons and connects them to manager workflows.
+         */
         public void initializeComponents() {
                 setLayout(new BorderLayout(12, 12));
                 setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -170,6 +186,9 @@ public class ManagerHomePageUI extends JPanel {
                 updateSchoolButtons();
         }
 
+        /**
+         * Confirms and deletes the manager's school while retaining the manager account.
+         */
         private void deleteMySchool() {
                 Manager manager = (Manager) app.getCurrentUser();
 
@@ -232,6 +251,9 @@ public class ManagerHomePageUI extends JPanel {
                 }
         }
 
+        /**
+         * Logs out after the manager confirms the action.
+         */
         private void handleLogout() {
                 if (showConfirmationPrompt(
                                         "Are you sure of logging out?", 
@@ -241,6 +263,9 @@ public class ManagerHomePageUI extends JPanel {
                                 }
         }
 
+        /**
+         * Enables school-specific actions according to the current manager's school status.
+         */
         private void updateSchoolButtons() {
                 Manager manager = (Manager) app.getCurrentUser();
 
@@ -260,11 +285,23 @@ public class ManagerHomePageUI extends JPanel {
                 superManagerButton.setEnabled(isntSuperManager);
         }
 
+        /**
+         * Displays a yes/no confirmation dialog.
+         *
+         * @param message confirmation message
+         * @param title dialog title
+         * @return the selected dialog option
+         */
         private int showConfirmationPrompt(String message, String title) {
                 return JOptionPane.showConfirmDialog(
                                 this, message, title, JOptionPane.YES_NO_OPTION);
         }
 
+        /**
+         * Shows an error message associated with the manager dashboard.
+         *
+         * @param message error details to display
+         */
         private void showError(String message) {
                 JOptionPane.showMessageDialog(
                                 this, message, "Manager Homepage", JOptionPane.ERROR_MESSAGE);

@@ -13,25 +13,46 @@ import java.util.List;
 
 /** Database access for student attendance; ownership is checked in SQL, not only the UI. */
 public class AttendanceRepository {
+    /** Opens database connections for attendance queries. */
     @FunctionalInterface
     public interface ConnectionProvider {
+        /**
+         * Opens a database connection.
+         *
+         * @return open connection
+         * @throws SQLException if a connection cannot be opened
+         */
         Connection open() throws SQLException;
     }
 
     private final ConnectionProvider connections;
 
+    /** Creates the repository using the application's default database connection. */
     public AttendanceRepository() {
         this(() -> MySQLConnect.getInstance().getConnection());
     }
 
+    /**
+     * Creates the repository with a connection provider.
+     *
+     * @param connections provider used to open database connections
+     * @throws NullPointerException if {@code connections} is null
+     */
     public AttendanceRepository(ConnectionProvider connections) {
         this.connections = java.util.Objects.requireNonNull(connections);
     }
 
-
+    /** Subject offering attached to a student's enrollment detail. */
     public record EnrolledSubject(int detailID, String subjectCode,
                                   String subjectName, String academicYear) {}
 
+    /**
+     * Lists active student's enrolled subjects at an approved school.
+     *
+     * @param studentID student identifier
+     * @return enrolled subject details ordered by academic year and code
+     * @throws SQLException if the query fails
+     */
     public List<EnrolledSubject> listEnrolledSubjects(int studentID) throws SQLException {
         String sql = """
             SELECT d.DetailID, subj.Code, subj.Name AS SubjectName, ay.Name AS YearName
@@ -66,7 +87,17 @@ public class AttendanceRepository {
         return result;
     }
 
-    /** Inserts a pending record only when the student owns the enrollment detail. */
+    /**
+     * Inserts a pending record only when the active student owns the enrollment detail.
+     *
+     * @param studentID student identifier
+     * @param detailID enrollment detail being marked
+     * @param sessionDate class session date
+     * @param weekNumber ISO week number for the session
+     * @param status attendance status to save
+     * @return generated attendance record identifier
+     * @throws SQLException if the student is unauthorized or insertion fails
+     */
     public int insertPendingAttendance(int studentID, int detailID,
                                        LocalDate sessionDate, int weekNumber,
                                        String status) throws SQLException {
@@ -105,10 +136,18 @@ public class AttendanceRepository {
             }
         }
     }
+    /** Attendance history entry with its current approval state. */
     public record AttendanceEntry(String subjectCode, String subjectName, String academicYear,
                                   LocalDate sessionDate, int weekNumber, String status,
                                   String approvalStatus) {}
 
+    /**
+     * Lists a student's attendance history for active, approved-school enrollments.
+     *
+     * @param studentID student identifier
+     * @return attendance entries ordered newest session date first
+     * @throws SQLException if the query fails
+     */
     public List<AttendanceEntry> listHistory(int studentID) throws SQLException {
         String sql = """
             SELECT subj.Code, subj.Name AS SubjectName, ay.Name AS YearName,
@@ -142,12 +181,19 @@ public class AttendanceRepository {
         return result;
     }
 
+    /** Pending attendance submission shown to its assigned teacher for review. */
     public record PendingAttendance(int attendanceID, int detailID, int studentID,
                                     String studentName, String subjectCode, String subjectName,
                                     String academicYear, LocalDate sessionDate, int weekNumber,
                                     String status) {}
 
-    /** Lists only pending entries for the teacher's own assigned subject offerings. */
+    /**
+     * Lists only pending entries for the teacher's own assigned subject offerings.
+     *
+     * @param teacherID teacher identifier
+     * @return pending attendance entries ordered newest first
+     * @throws SQLException if the query fails
+     */
     public List<PendingAttendance> listPendingForTeacher(int teacherID) throws SQLException {
         String sql = """
             SELECT a.AttendanceID, d.DetailID, student.StudentID,
@@ -189,7 +235,15 @@ public class AttendanceRepository {
         return result;
     }
 
-    /** Changes a pending entry only if authorization and pending status still hold. */
+    /**
+     * Changes a pending entry only if authorization and pending status still hold.
+     *
+     * @param teacherID reviewing teacher identifier
+     * @param attendanceID attendance entry to review
+     * @param decision {@code Approved} or {@code Rejected}
+     * @throws IllegalArgumentException if the decision is neither supported value
+     * @throws SQLException if authorization fails or the entry is no longer reviewable
+     */
     public void reviewPendingAttendance(int teacherID, int attendanceID, String decision)
             throws SQLException {
         if (!"Approved".equals(decision) && !"Rejected".equals(decision)) {

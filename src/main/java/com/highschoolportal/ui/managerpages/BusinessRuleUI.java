@@ -28,6 +28,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+/**
+ * Manages academic years and the subject, exam-period, and completion rules for a school.
+ */
 public class BusinessRuleUI extends JPanel {
 
     private final App app;
@@ -52,6 +55,13 @@ public class BusinessRuleUI extends JPanel {
                     "Ended"
             }, 0) {
 
+        /**
+         * Keeps academic-year rows read-only in the listing.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because changes use the form actions
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -64,10 +74,20 @@ public class BusinessRuleUI extends JPanel {
     private JButton updateButton;
     private JButton endButton;
 
+    /**
+     * Creates the academic-year page with the standard business-rule service.
+     *
+     * @param app application controller used for navigation and manager session access
+     */
     public BusinessRuleUI(App app) {
         this(app, new BusinessRuleService());
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Refreshes the academic-year listing when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshAcademicYears();
@@ -75,6 +95,12 @@ public class BusinessRuleUI extends JPanel {
         });
     }
 
+    /**
+     * Creates the page with a supplied business-rule service.
+     *
+     * @param app application controller used for navigation and manager session access
+     * @param businessRuleService service used to manage academic-year rules
+     */
     BusinessRuleUI(App app, BusinessRuleService businessRuleService) {
         this.app = app;
         this.businessRuleService = businessRuleService;
@@ -82,6 +108,11 @@ public class BusinessRuleUI extends JPanel {
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Refreshes the academic-year listing when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshAcademicYears();
@@ -89,6 +120,9 @@ public class BusinessRuleUI extends JPanel {
         });
     }
 
+    /**
+     * Builds the academic-year form, table, and rule-management controls.
+     */
     private void initializeComponents() {
 
         setLayout(new BorderLayout(12, 12));
@@ -187,6 +221,15 @@ public class BusinessRuleUI extends JPanel {
         });
     }
 
+    /**
+     * Adds a labeled text input to the academic-year form.
+     *
+     * @param panel form panel receiving the controls
+     * @param constraints grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed for the input
+     * @param field text field to add
+     */
     private void addField(
             JPanel panel,
             GridBagConstraints constraints,
@@ -205,6 +248,9 @@ public class BusinessRuleUI extends JPanel {
         panel.add(field, constraints);
     }
 
+    /**
+     * Parses the form values and creates a new academic year for the current manager.
+     */
     private void createAcademicYear() {
 
         Manager manager = (Manager) app.getCurrentUser();
@@ -267,6 +313,9 @@ public class BusinessRuleUI extends JPanel {
         }
     }
 
+    /**
+     * Saves updated subject-selection rules for the selected academic year.
+     */
     private void updateSelectedRules() {
 
         Manager manager = (Manager) app.getCurrentUser();
@@ -321,6 +370,9 @@ public class BusinessRuleUI extends JPanel {
         }
     }
 
+    /**
+     * Enables or disables the selected academic year's examination period.
+     */
     private void handleEnableDisableExamPeriod() {
         Manager manager = (Manager) app.getCurrentUser();
 
@@ -372,6 +424,9 @@ public class BusinessRuleUI extends JPanel {
         }
     }
 
+    /**
+     * Confirms and marks the selected academic year as ended.
+     */
     private void endSelectedAcademicYear() {
 
         Manager manager = (Manager) app.getCurrentUser();
@@ -423,6 +478,14 @@ public class BusinessRuleUI extends JPanel {
         }
     }
 
+    /**
+     * Parses an integer from a form field and reports which named value is invalid.
+     *
+     * @param field field containing the integer text
+     * @param fieldName human-readable name used in the validation error
+     * @return parsed integer value
+     * @throws NumberFormatException if the field does not contain a whole number
+     */
     private int parseInteger(JTextField field, String fieldName) {
 
         try {
@@ -435,6 +498,9 @@ public class BusinessRuleUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads the current manager's academic years into the table.
+     */
     private void refreshAcademicYears() {
 
         tableModel.setRowCount(0);
@@ -467,6 +533,9 @@ public class BusinessRuleUI extends JPanel {
         }
     }
 
+    /**
+     * Loads the selected academic year's rules into the form and updates ended-year controls.
+     */
     private void loadSelectedAcademicYear() {
 
         int viewRow = academicYearsTable.getSelectedRow();
@@ -502,6 +571,9 @@ public class BusinessRuleUI extends JPanel {
                 String.valueOf(tableModel.getValueAt(row, 6)));
     }
 
+    /**
+     * Clears the form and removes the current academic-year selection.
+     */
     private void clearForm() {
 
         selectedAcademicYearID = -1;
@@ -520,6 +592,11 @@ public class BusinessRuleUI extends JPanel {
         endButton.setEnabled(false);
     }
 
+    /**
+     * Displays an academic-year operation error.
+     *
+     * @param message details to display
+     */
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(
@@ -529,6 +606,12 @@ public class BusinessRuleUI extends JPanel {
                 JOptionPane.ERROR_MESSAGE);
     }
 
+    /**
+     * Produces a user-facing message for an academic-year persistence failure.
+     *
+     * @param exception exception raised by the persistence operation
+     * @return actionable error message with available exception details
+     */
     private String databaseErrorMessage(Exception exception) {
 
         String message = exception.getMessage();

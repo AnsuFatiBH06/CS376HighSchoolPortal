@@ -23,6 +23,9 @@ import com.highschoolportal.app.App;
 import com.highschoolportal.services.AuthenticationService;
 import com.highschoolportal.services.RememberMeCoordinator;
 
+/**
+ * Collects login credentials and completes authentication asynchronously.
+ */
 public class LoginUI extends JPanel {
 
     private final App app;
@@ -40,6 +43,11 @@ public class LoginUI extends JPanel {
     private final JCheckBox rememberMeCheckBox
             = new JCheckBox("Remember me for 30 days");
 
+    /**
+     * Creates the login form and its authentication service.
+     *
+     * @param app application controller used to complete a successful login
+     */
     public LoginUI(App app) {
         this.app = app;
         this.authService = new AuthenticationService();
@@ -47,6 +55,9 @@ public class LoginUI extends JPanel {
         initializeComponents();
     }
 
+    /**
+     * Builds the email, password, remember-me, and login controls.
+     */
     private void initializeComponents() {
         setLayout(new GridBagLayout());
         setBorder(new EmptyBorder(30, 30, 30, 30));
@@ -102,6 +113,9 @@ public class LoginUI extends JPanel {
         passwordField.addActionListener(e -> attemptLogin());
     }
 
+    /**
+     * Validates the entered credentials and performs authentication in a background worker.
+     */
     private void attemptLogin() {
         String email = emailField.getText().trim();
         char[] password = passwordField.getPassword();
@@ -124,8 +138,13 @@ public class LoginUI extends JPanel {
         SwingWorker<
                 Optional<AuthenticationService.LoginResult>, Void> worker = new SwingWorker<>() {
 
+            /**
+             * Authenticates the user and optionally stores a remember-me session.
+             *
+             * @return the login result, or empty when credentials are not accepted
+             * @throws Exception if authentication or remember-me persistence fails
+             */
             @Override
-
             protected Optional<AuthenticationService.LoginResult>
                     doInBackground() throws Exception {
 
@@ -149,6 +168,9 @@ public class LoginUI extends JPanel {
                 }
             }
 
+            /**
+             * Handles authentication completion, reports errors, and completes successful login.
+             */
             @Override
             protected void done() {
                 loginButton.setEnabled(true);
@@ -184,6 +206,9 @@ public class LoginUI extends JPanel {
         worker.execute();
     }
 
+    /**
+     * Clears the email and password inputs.
+     */
     public void clearFields() {
         emailField.setText("");
         passwordField.setText("");

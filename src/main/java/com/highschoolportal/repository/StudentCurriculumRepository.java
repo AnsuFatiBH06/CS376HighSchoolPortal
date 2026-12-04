@@ -12,15 +12,24 @@ import java.util.Set;
 import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.Subject;
 
+/** Reads and confirms student curriculum selections in the database. */
 public class StudentCurriculumRepository {
 
+    /** Opens database connections for curriculum operations. */
     @FunctionalInterface
     public interface ConnectionProvider {
+        /**
+         * Opens a database connection.
+         *
+         * @return open connection
+         * @throws SQLException if a connection cannot be opened
+         */
         Connection open() throws SQLException;
     }
 
     private final ConnectionProvider connections;
 
+    /** Academic-year requirements and completion state for a student curriculum. */
     public record CurriculumInfo(
             String academicYearName,
             int minOptionalSubjects,
@@ -29,15 +38,30 @@ public class StudentCurriculumRepository {
             boolean complete) {
     }
 
+    /** Creates the repository using the application's default database connection. */
     public StudentCurriculumRepository() {
         this(() -> MySQLConnect.getInstance().getConnection());
     }
 
+    /**
+     * Creates the repository with an explicit connection provider.
+     *
+     * @param connections source of database connections
+     * @throws NullPointerException if {@code connections} is null
+     */
     public StudentCurriculumRepository(ConnectionProvider connections) {
         this.connections = java.util.Objects.requireNonNull(connections);
     }
 
-    // Retrieves the academic-year requirements for the student's enrolment.
+    /**
+     * Retrieves curriculum requirements and completion state for the student's enrollment.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic-year identifier
+     * @return the year name, optional-subject bounds, ended flag, and completion flag
+     * @throws SQLException if the enrollment is missing, requirements are unconfigured,
+     *         or the query fails
+     */
     public CurriculumInfo getCurriculumInfo(
             int studentID,
             int academicYearID) throws SQLException {
@@ -98,7 +122,14 @@ public class StudentCurriculumRepository {
         }
     }
 
-    // Retrieves the core subjects assigned to the student's academic year.
+    /**
+     * Lists core subjects assigned to the student's academic-year curriculum.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic-year identifier
+     * @return core subjects ordered by subject code
+     * @throws SQLException if the query fails
+     */
     public List<Subject> getCoreSubjects(
             int studentID,
             int academicYearID) throws SQLException {
@@ -132,7 +163,14 @@ public class StudentCurriculumRepository {
         return getSubjects(sql, studentID, academicYearID);
     }
 
-    // Retrieves optional subjects already saved in the student's curriculum.
+    /**
+     * Lists optional subjects already saved in the student's curriculum.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic-year identifier
+     * @return selected optional subjects ordered by subject code
+     * @throws SQLException if the query fails
+     */
     public List<Subject> getSelectedSubjects(
             int studentID,
             int academicYearID) throws SQLException {
@@ -166,8 +204,14 @@ public class StudentCurriculumRepository {
         return getSubjects(sql, studentID, academicYearID);
     }
 
-    // Retrieves optional subjects that the student has not selected yet.
-    // Completed or ended academic years cannot receive additional selections.
+    /**
+     * Lists unselected optional subjects for an incomplete, unended enrollment.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic-year identifier
+     * @return available optional subjects ordered by subject code
+     * @throws SQLException if the query fails
+     */
     public List<Subject> getAvailableOptionals(
             int studentID,
             int academicYearID) throws SQLException {
@@ -208,7 +252,15 @@ public class StudentCurriculumRepository {
         return getSubjects(sql, studentID, academicYearID);
     }
 
-    // Executes a subject query and converts its results into Subject objects.
+    /**
+     * Executes a student/year-scoped subject query and maps each row to a subject.
+     *
+     * @param sql subject query with student and academic-year placeholders
+     * @param studentID student identifier to bind
+     * @param academicYearID academic-year identifier to bind
+     * @return mapped subjects
+     * @throws SQLException if the query or row mapping fails
+     */
     private List<Subject> getSubjects(
             String sql,
             int studentID,
@@ -237,7 +289,20 @@ public class StudentCurriculumRepository {
         return subjects;
     }
 
-    // Saves optional subjects and confirms the curriculum atomically.
+    /**
+     * Validates and saves optional subject selections, then marks the curriculum
+     * complete in one transaction.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic-year identifier
+     * @param selectedSubjectIDs optional subject IDs to add
+     * @return {@code true} when the selections are committed and the curriculum is complete
+     * @throws IllegalArgumentException if IDs or selections are invalid, duplicated,
+     *         outside the allowed subject-count range, or already selected
+     * @throws IllegalStateException if the year ended or curriculum is already complete
+     * @throws SQLException if enrollment, configured rules, subject availability, or
+     *         database operations are invalid
+     */
     public boolean confirmCurriculum(
             int studentID,
             int academicYearID,
@@ -515,6 +580,13 @@ public class StudentCurriculumRepository {
         }
     }
 
+    /**
+     * Ensures optional-subject limits are configured and internally consistent.
+     *
+     * @param minimum minimum allowed or required optional-subject count
+     * @param maximum maximum optional-subject count
+     * @throws SQLException if either value is negative or minimum exceeds maximum
+     */
     private static void validateOptionalSubjectRequirements(
             int minimum,
             int maximum) throws SQLException {

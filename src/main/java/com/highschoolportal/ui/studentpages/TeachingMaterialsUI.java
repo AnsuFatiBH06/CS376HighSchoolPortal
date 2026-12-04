@@ -23,6 +23,9 @@ import com.highschoolportal.app.App;
 import com.highschoolportal.model.StudentTeachingMaterial;
 import com.highschoolportal.services.TeachingService;
 
+/**
+ * Lets students browse and download teaching materials for their enrolled subjects.
+ */
 public class TeachingMaterialsUI extends JPanel {
 
     private final App app;
@@ -36,6 +39,13 @@ public class TeachingMaterialsUI extends JPanel {
         "Material ID", "Week", "Subject", "Teacher",
         "Uploaded At", "File"
     }, 0) {
+        /**
+         * Prevents edits to teaching-material rows.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because materials are browsed and downloaded, not edited
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -44,6 +54,11 @@ public class TeachingMaterialsUI extends JPanel {
 
     private final JTable table = new JTable(model);
 
+    /**
+     * Creates the teaching-materials page and its subject and download controls.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public TeachingMaterialsUI(App app) {
         this.app = app;
 
@@ -90,6 +105,11 @@ public class TeachingMaterialsUI extends JPanel {
         downloadButton.addActionListener(event -> downloadSelectedMaterial());
 
         addComponentListener(new java.awt.event.ComponentAdapter() {
+            /**
+             * Clears stale content and reloads subjects when the page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(java.awt.event.ComponentEvent event) {
                 if (app.getCurrentUser() != null) {
@@ -102,6 +122,9 @@ public class TeachingMaterialsUI extends JPanel {
         });
     }
 
+    /**
+     * Loads the current student's enrolled subject offerings into the selector.
+     */
     private void loadSubjects() {
         model.setRowCount(0);
         try {
@@ -132,6 +155,11 @@ public class TeachingMaterialsUI extends JPanel {
         }
     }
 
+    /**
+     * Finds the subject-offering ID represented by the current selector value.
+     *
+     * @return selected subject-academic-year ID, or {@code 0} if none is selected
+     */
     private int selectedSubjectAcademicYearID() {
         String selectedSubject = (String) subjectBox.getSelectedItem();
 
@@ -149,6 +177,9 @@ public class TeachingMaterialsUI extends JPanel {
         return 0;
     }
 
+    /**
+     * Loads and displays teaching materials for the selected subject offering.
+     */
     private void viewMaterials() {
         int subjectAcademicYearID = selectedSubjectAcademicYearID();
 
@@ -202,6 +233,9 @@ public class TeachingMaterialsUI extends JPanel {
         }
     }
 
+    /**
+     * Saves the selected teaching-material PDF to a user-chosen destination.
+     */
     private void downloadSelectedMaterial() {
         int selectedRow = table.getSelectedRow();
 

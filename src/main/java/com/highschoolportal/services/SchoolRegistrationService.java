@@ -5,17 +5,33 @@ import com.highschoolportal.repository.SchoolRepository;
 
 import java.sql.SQLException;
 
+/** Validates school registration details and persists pending registrations. */
 public class SchoolRegistrationService {
     private final SchoolRepository schoolRepository;
 
+    /** Creates the service using the default school repository. */
     public SchoolRegistrationService() {
         this(new SchoolRepository());
     }
 
+    /**
+     * Creates the service with a repository, primarily for package-level tests.
+     *
+     * @param schoolRepository repository used to persist registrations
+     */
     SchoolRegistrationService(SchoolRepository schoolRepository) {
         this.schoolRepository = schoolRepository;
     }
 
+    /**
+     * Validates school name, email, email domain, and address fields.
+     *
+     * @param schoolName school name to validate
+     * @param email school email address
+     * @param emailDomain school's allowed email domain
+     * @param address school mailing address
+     * @return {@code null} if all values are valid, otherwise the first validation message
+     */
     public static String validateSchoolDetails(String schoolName, String email, String emailDomain, String address) {
 
         if (schoolName == null || schoolName.isBlank()) {
@@ -77,6 +93,13 @@ public class SchoolRegistrationService {
         return null;
     }
 
+    /**
+     * Attempts to register a school and manager as a pending school.
+     *
+     * @param school school details to register
+     * @param manager manager account associated with the school
+     * @return {@code true} if the repository inserts the registration; {@code false} on SQL failure
+     */
     public boolean registerSchool(School school, Manager manager) {
         try {
             return this.schoolRepository.insertPendingSchool(school, manager);

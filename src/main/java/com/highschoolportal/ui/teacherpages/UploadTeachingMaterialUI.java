@@ -23,6 +23,9 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.TeachingService;
 
+/**
+ * Lets teachers select a subject offering and upload a weekly teaching-material PDF.
+ */
 public class UploadTeachingMaterialUI extends JPanel {
 
     private final App app;
@@ -36,6 +39,11 @@ public class UploadTeachingMaterialUI extends JPanel {
     private Map<Integer, String> subjectOfferings = new LinkedHashMap<>();
     private File selectedPDFFile;
 
+    /**
+     * Creates the upload form and reloads teacher offerings when the page is shown.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public UploadTeachingMaterialUI(App app) {
         this.app = app;
 
@@ -80,6 +88,11 @@ public class UploadTeachingMaterialUI extends JPanel {
         uploadButton.addActionListener(event -> uploadMaterial());
 
         addComponentListener(new java.awt.event.ComponentAdapter() {
+            /**
+             * Resets the form and reloads subject offerings when the page is shown.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(java.awt.event.ComponentEvent event) {
                 if (app.getCurrentUser() != null) {
@@ -94,6 +107,15 @@ public class UploadTeachingMaterialUI extends JPanel {
         });
     }
 
+    /**
+     * Adds a labeled component to the upload form at the specified row.
+     *
+     * @param form form panel receiving the controls
+     * @param c grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed beside the field
+     * @param field input component to add
+     */
     private void addField(JPanel form, GridBagConstraints c,
             int row, String label, JComponent field) {
         c.gridx = 0;
@@ -104,6 +126,9 @@ public class UploadTeachingMaterialUI extends JPanel {
         form.add(field, c);
     }
 
+    /**
+     * Loads subject offerings assigned to the current teacher.
+     */
     private void loadSubjects() {
         try {
             int teacherID = app.getCurrentUser().getUserID();
@@ -133,6 +158,9 @@ public class UploadTeachingMaterialUI extends JPanel {
         }
     }
 
+    /**
+     * Opens a file chooser and stores the selected PDF file.
+     */
     private void choosePDFFile() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setFileFilter(new FileNameExtensionFilter("PDF files", "pdf"));
@@ -145,6 +173,9 @@ public class UploadTeachingMaterialUI extends JPanel {
         }
     }
 
+    /**
+     * Validates the selected offering, week, and PDF before uploading the material.
+     */
     private void uploadMaterial() {
         String selectedSubject = (String) subjectBox.getSelectedItem();
 

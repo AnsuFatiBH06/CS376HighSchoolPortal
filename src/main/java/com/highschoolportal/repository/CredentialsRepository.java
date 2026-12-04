@@ -9,8 +9,16 @@ import java.util.Optional;
 import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.Credentials;
 
+/** Retrieves account credentials by identifier or role-linked email address. */
 public class CredentialsRepository {
 
+    /**
+     * Finds a credential record by its primary identifier.
+     *
+     * @param credentialsID credential identifier
+     * @return matching credentials, or empty when no row exists
+     * @throws SQLException if the query or role/status mapping fails
+     */
     public Optional<Credentials> findById(int credentialsID)
             throws SQLException {
 
@@ -43,6 +51,13 @@ public class CredentialsRepository {
         }
     }
 
+    /**
+     * Finds credentials for an email across all account types and verifies uniqueness.
+     *
+     * @param email email address to search for; surrounding whitespace is trimmed
+     * @return matching credentials, or empty when no account exists
+     * @throws SQLException if the query fails or the email maps to multiple accounts
+     */
     public Optional<Credentials> findByEmail(String email)
             throws SQLException {
 

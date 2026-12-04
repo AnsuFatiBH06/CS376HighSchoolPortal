@@ -14,16 +14,31 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Lets a school manager review teacher and student password-reset requests.
+ */
 public class ManagerPasswordManagementUI extends JPanel {
     private final App app;
     private final PasswordResetService service = new PasswordResetService();
     private final DefaultTableModel model = new DefaultTableModel(new Object[]{
             "Request ID", "Credentials ID", "Role", "First Name", "Last Name", "Email", "Requested At"
     }, 0) {
+        /**
+         * Keeps password-reset request rows read-only.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because requests are handled with action buttons
+         */
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
     private final JTable table = new JTable(model);
 
+    /**
+     * Creates the request review page and refreshes the list when it becomes visible.
+     *
+     * @param app application controller used for navigation and manager session access
+     */
     public ManagerPasswordManagementUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -53,6 +68,11 @@ public class ManagerPasswordManagementUI extends JPanel {
         reject.addActionListener(event -> handleReject());
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Reloads pending requests when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshRequests();
@@ -60,6 +80,11 @@ public class ManagerPasswordManagementUI extends JPanel {
         });
     }
 
+    /**
+     * Returns the selected request ID, translating the sorted view row to its model row.
+     *
+     * @return selected request ID, or {@code -1} if no row is selected
+     */
     private int selectedRequestID() {
         int selected = table.getSelectedRow();
         if (selected < 0) return -1;
@@ -67,12 +92,21 @@ public class ManagerPasswordManagementUI extends JPanel {
         return (Integer) model.getValueAt(modelRow, 0);
     }
 
+    /**
+     * Gets the current manager's credentials ID for password-reset decisions.
+     *
+     * @return manager credentials ID
+     * @throws IllegalStateException if no user is logged in
+     */
     private int managerCredentialsID() {
         User user = app.getCurrentUser();
         if (user == null) throw new IllegalStateException("A logged-in School Manager is required.");
         return user.getCredentialsID();
     }
 
+    /**
+     * Confirms and resets the selected account's password to its date of birth.
+     */
     private void handleReset() {
         int requestID = selectedRequestID();
         if (requestID < 0) {
@@ -92,6 +126,9 @@ public class ManagerPasswordManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Rejects the selected password-reset request.
+     */
     private void handleReject() {
         int requestID = selectedRequestID();
         if (requestID < 0) {
@@ -107,6 +144,9 @@ public class ManagerPasswordManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads pending teacher and student requests into the table.
+     */
     private void refreshRequests() {
         try {
             model.setRowCount(0);

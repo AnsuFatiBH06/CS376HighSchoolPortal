@@ -7,9 +7,17 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
+/**
+ * Provides teachers navigation to attendance review, exam marks, students, and materials.
+ */
 public class TeacherHomePageUI extends JPanel {
     private final App app;
 
+    /**
+     * Creates the teacher dashboard and wires its workflow and account buttons.
+     *
+     * @param app application controller used for navigation and logout
+     */
     public TeacherHomePageUI(App app) {
         this.app = app;
 
@@ -59,6 +67,13 @@ public class TeacherHomePageUI extends JPanel {
         logoutButton.addActionListener(event -> handleLogout());
     }
 
+    /**
+     * Displays a yes/no confirmation dialog.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -68,6 +83,9 @@ public class TeacherHomePageUI extends JPanel {
         );
     }
 
+    /**
+     * Logs out after the teacher confirms the action.
+     */
     private void handleLogout() {
         if (showConfirmationPrompt(
                                 "Are you sure of logging out?", 

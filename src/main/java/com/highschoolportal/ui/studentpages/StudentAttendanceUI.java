@@ -39,11 +39,23 @@ public class StudentAttendanceUI extends JPanel {
     private final JLabel message = new JLabel(" ");
     private final DefaultTableModel history = new DefaultTableModel(
             new String[]{"Subject", "Academic year", "Date", "Week", "Attendance", "Approval"}, 0) {
+        /**
+         * Keeps the attendance history table read-only.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because attendance history is not edited here
+         */
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
     private boolean busy;
     private long generation;
 
+    /**
+     * Creates the attendance form and its read-only submission history.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public StudentAttendanceUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -56,6 +68,16 @@ public class StudentAttendanceUI extends JPanel {
         add(header, BorderLayout.NORTH);
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         subjects.setRenderer(new DefaultListCellRenderer() {
+            /**
+             * Displays enrolled subjects with their code, name, and academic year.
+             *
+             * @param list list whose item is being rendered
+             * @param value item being rendered
+             * @param index item index
+             * @param selected whether the item is selected
+             * @param focus whether the item has focus
+             * @return this renderer configured for the enrolled subject
+             */
             @Override public Component getListCellRendererComponent(JList<?> list, Object value,
                     int index, boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, focus);
@@ -89,6 +111,9 @@ public class StudentAttendanceUI extends JPanel {
         updateControls();
     }
 
+    /**
+     * Enables or disables attendance controls according to loading and selection state.
+     */
     private void updateControls() {
         submit.setEnabled(!busy && subjects.getSelectedItem() != null);
         refresh.setEnabled(!busy);
@@ -97,12 +122,28 @@ public class StudentAttendanceUI extends JPanel {
         status.setEnabled(!busy);
     }
 
+    /**
+     * Checks whether a background result still belongs to the visible user's current request.
+     *
+     * @param user user whose request started the worker
+     * @param ticket generation number captured when the worker started
+     * @return {@code true} when the request is current and its user remains visible
+     */
     private boolean current(User user, long ticket) {
         return generation == ticket && app.getCurrentUser() == user && isShowing();
     }
 
+    /**
+     * Bundles the enrolled subjects and attendance history loaded for the form.
+     *
+     * @param subjects subjects available for attendance submission
+     * @param history previously submitted attendance entries
+     */
     private record Data(List<EnrolledSubject> subjects, List<AttendanceEntry> history) {}
 
+    /**
+     * Loads enrolled subjects and attendance history asynchronously for the current user.
+     */
     private void load() {
         if (busy) return;
         User user = app.getCurrentUser();
@@ -111,9 +152,18 @@ public class StudentAttendanceUI extends JPanel {
         long ticket = ++generation;
         busy = true; updateControls(); message.setText("Loading attendance...");
         new SwingWorker<Data, Void>() {
+            /**
+             * Retrieves the user's enrolled subjects and prior attendance entries.
+             *
+             * @return loaded subject and history data
+             * @throws Exception if either attendance query fails
+             */
             @Override protected Data doInBackground() throws Exception {
                 return new Data(service.listSubjects(user.getUserID()), service.listHistory(user.getUserID()));
             }
+            /**
+             * Displays loaded attendance data or reports the load failure.
+             */
             @Override protected void done() {
                 if (!current(user, ticket)) return;
                 try {
@@ -129,6 +179,9 @@ public class StudentAttendanceUI extends JPanel {
         }.execute();
     }
 
+    /**
+     * Validates the selected subject and date, then records attendance asynchronously.
+     */
     private void submitAttendance() {
         User user = app.getCurrentUser();
         EnrolledSubject subject = (EnrolledSubject) subjects.getSelectedItem();
@@ -140,9 +193,18 @@ public class StudentAttendanceUI extends JPanel {
         long ticket = ++generation;
         busy = true; updateControls(); message.setText("Submitting attendance...");
         new SwingWorker<Integer, Void>() {
+            /**
+             * Saves the selected attendance status for the chosen subject and date.
+             *
+             * @return result from the attendance service
+             * @throws Exception if the attendance submission fails
+             */
             @Override protected Integer doInBackground() throws Exception {
                 return service.recordAttendance(user.getUserID(), subject.detailID(), sessionDate, selectedStatus);
             }
+            /**
+             * Reports submission success or a validation/database error to the student.
+             */
             @Override protected void done() {
                 if (!current(user, ticket)) return;
                 busy = false; updateControls();

@@ -12,8 +12,16 @@ import java.util.List;
 import com.highschoolportal.database.MySQLConnect;
 import com.highschoolportal.model.PasswordResetRequest;
 
+/** Persists and retrieves user password-reset requests and review outcomes. */
 public class PasswordResetRequestRepository {
 
+    /**
+     * Finds credentials for a teacher or student by case-insensitive email.
+     *
+     * @param email email address to search for
+     * @return matching credentials ID, or {@code null} if no account matches
+     * @throws SQLException if multiple accounts share the email or the query fails
+     */
     public Integer findTeacherOrStudentCredentialsID(String email) throws SQLException {
         String sql = """
                 SELECT CredentialsID
@@ -37,6 +45,13 @@ public class PasswordResetRequestRepository {
         }
     }
 
+    /**
+     * Checks whether a credentials ID already has a pending reset request.
+     *
+     * @param credentialsID account credentials identifier
+     * @return {@code true} when a pending request exists
+     * @throws SQLException if the query fails
+     */
     public boolean hasPendingRequest(int credentialsID) throws SQLException {
         String sql = "SELECT 1 FROM PasswordResetRequest WHERE CredentialsID = ? AND Status = 'Pending' LIMIT 1";
         try (Connection connection = MySQLConnect.getInstance().getConnection();
@@ -46,6 +61,12 @@ public class PasswordResetRequestRepository {
         }
     }
 
+    /**
+     * Inserts a pending reset request for teacher or student credentials.
+     *
+     * @param credentialsID account credentials identifier
+     * @throws SQLException if the insert fails
+     */
     public void insertRequest(int credentialsID) throws SQLException {
         String sql = "INSERT INTO PasswordResetRequest (CredentialsID, Status, RequestedAt) VALUES (?, 'Pending', CURRENT_TIMESTAMP)";
         try (Connection connection = MySQLConnect.getInstance().getConnection();
@@ -55,6 +76,12 @@ public class PasswordResetRequestRepository {
         }
     }
 
+    /**
+     * Lists pending teacher and student requests in request-time order.
+     *
+     * @return pending requests with account names, email, and role
+     * @throws SQLException if the query or result mapping fails
+     */
     public List<PasswordResetRequest> findPendingRequests() throws SQLException {
         String sql = """
                 SELECT pr.RequestID, pr.CredentialsID, pr.Status, pr.RequestedAt,
@@ -86,6 +113,13 @@ public class PasswordResetRequestRepository {
         return requests;
     }
 
+    /**
+     * Rejects a pending request and records the reviewing manager credentials.
+     *
+     * @param requestID request to reject
+     * @param managerCredentialsID reviewing manager credentials identifier
+     * @throws SQLException if the request is no longer pending or the update fails
+     */
     public void rejectRequest(int requestID, int managerCredentialsID) throws SQLException {
         String sql = """
                 UPDATE PasswordResetRequest
@@ -101,6 +135,15 @@ public class PasswordResetRequestRepository {
         }
     }
 
+    /**
+     * Transactionally approves a teacher or student request by resetting the
+     * password to the account's date of birth and requiring a password change.
+     *
+     * @param requestID request to approve
+     * @param managerCredentialsID reviewing manager credentials identifier
+     * @throws SQLException if the request is unavailable, the target account is invalid,
+     *         or any transaction operation fails
+     */
     public void resetToDateOfBirth(int requestID, int managerCredentialsID) throws SQLException {
         String requestSql = """
                 SELECT pr.CredentialsID, c.Role
@@ -176,6 +219,13 @@ public class PasswordResetRequestRepository {
         }
     }
 
+    /**
+     * Finds manager credentials by case-insensitive email.
+     *
+     * @param email manager email address
+     * @return matching credentials ID, or {@code null} if no manager matches
+     * @throws SQLException if multiple manager accounts share the email or the query fails
+     */
     public Integer findManagerCredentialsID(String email) throws SQLException {
 
     String sql = """
@@ -206,6 +256,13 @@ public class PasswordResetRequestRepository {
     }
 }
 
+/**
+ * Stores a pending manager reset request with the requested password hash.
+ *
+ * @param credentialsID manager credentials identifier
+ * @param requestedPasswordHash hash of the requested replacement password
+ * @throws SQLException if the insert fails
+ */
 public void insertManagerRequest(int credentialsID, String requestedPasswordHash)
         throws SQLException {
 
@@ -224,6 +281,12 @@ public void insertManagerRequest(int credentialsID, String requestedPasswordHash
     }
 }
 
+/**
+ * Lists pending manager reset requests in request-time order.
+ *
+ * @return pending manager requests with account details
+ * @throws SQLException if the query or result mapping fails
+ */
 public List<PasswordResetRequest> findPendingManagerRequests()
         throws SQLException {
 
@@ -274,6 +337,14 @@ public List<PasswordResetRequest> findPendingManagerRequests()
     return requests;
 }
 
+/**
+ * Transactionally applies the requested password hash and approves a manager request.
+ *
+ * @param requestID request to approve
+ * @param adminCredentialsID reviewing system administrator credentials
+ * @throws SQLException if the request is unavailable, has no requested password,
+ *         or any transaction operation fails
+ */
 public void approveManagerRequest(int requestID, int adminCredentialsID)
         throws SQLException {
 
@@ -375,6 +446,13 @@ public void approveManagerRequest(int requestID, int adminCredentialsID)
     }
 }
 
+/**
+ * Rejects a pending manager reset request and records its reviewing administrator.
+ *
+ * @param requestID request to reject
+ * @param adminCredentialsID reviewing system administrator credentials
+ * @throws SQLException if the request is no longer pending or the update fails
+ */
 public void rejectManagerRequest(int requestID, int adminCredentialsID)
         throws SQLException {
 

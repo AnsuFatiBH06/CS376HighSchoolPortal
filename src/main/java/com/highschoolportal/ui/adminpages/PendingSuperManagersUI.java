@@ -10,17 +10,30 @@ import java.awt.event.ComponentEvent;
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.SuperManagerService;
 
+/**
+ * Lists managers awaiting super-manager approval and allows an administrator to decide.
+ */
 public class PendingSuperManagersUI extends JPanel {
     private final App app;
     private final SuperManagerService service = new SuperManagerService();
     private JTable managersTable;
     private DefaultTableModel tableModel;
 
+    /**
+     * Creates the pending-manager view and reloads its records whenever it is shown.
+     *
+     * @param app application controller used for page navigation
+     */
     public PendingSuperManagersUI(App app) {
         this.app = app;
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Refreshes pending managers when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshManagers();
@@ -28,6 +41,9 @@ public class PendingSuperManagersUI extends JPanel {
         });
     }
 
+    /**
+     * Builds the page layout, table, and controls for acting on pending managers.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -63,6 +79,13 @@ public class PendingSuperManagersUI extends JPanel {
                         },
                         0
                 ) {
+            /**
+             * Keeps pending-manager rows read-only.
+             *
+             * @param row model row being queried
+             * @param column model column being queried
+             * @return {@code false} because decisions use the action controls
+             */
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -82,6 +105,9 @@ public class PendingSuperManagersUI extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /**
+     * Approves or rejects the selected manager after obtaining confirmation.
+     */
     private void handleAction() {
         int row = managersTable.getSelectedRow();
 
@@ -135,6 +161,9 @@ public class PendingSuperManagersUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads the table with managers still awaiting a super-manager decision.
+     */
     private void refreshManagers() {
         try {
             tableModel.setRowCount(0);
@@ -159,6 +188,13 @@ public class PendingSuperManagersUI extends JPanel {
         }
     }
 
+    /**
+     * Displays a yes/no confirmation prompt.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return the selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,

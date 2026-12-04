@@ -21,6 +21,9 @@ import com.highschoolportal.app.App;
 import com.highschoolportal.model.PasswordResetRequest;
 import com.highschoolportal.services.PasswordResetService;
 
+/**
+ * Allows system administrators to review, approve, or reject manager password-reset requests.
+ */
 public class AdminManagerPasswordResetUI extends JPanel {
 
     private final App app;
@@ -30,6 +33,13 @@ public class AdminManagerPasswordResetUI extends JPanel {
             "Request ID", "Credentials ID", "Role",
             "First Name", "Last Name", "Email", "Requested At"
     }, 0) {
+        /**
+         * Prevents direct edits to password-reset request rows.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because request changes use the action buttons
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -38,11 +48,21 @@ public class AdminManagerPasswordResetUI extends JPanel {
 
     private final JTable table = new JTable(model);
 
+    /**
+     * Creates the request-review page and refreshes its list when it becomes visible.
+     *
+     * @param app application controller providing navigation and the current administrator
+     */
     public AdminManagerPasswordResetUI(App app) {
         this.app = app;
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Reloads pending requests when this page is shown.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshRequests();
@@ -50,6 +70,9 @@ public class AdminManagerPasswordResetUI extends JPanel {
         });
     }
 
+    /**
+     * Builds the request table, navigation control, and request action buttons.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(new EmptyBorder(18, 22, 18, 22));
@@ -86,6 +109,11 @@ public class AdminManagerPasswordResetUI extends JPanel {
         rejectButton.addActionListener(event -> handleReject());
     }
 
+    /**
+     * Gets the selected request identifier, accounting for table sorting.
+     *
+     * @return selected request ID, or {@code -1} when no row is selected
+     */
     private int selectedRequestID() {
         int selectedRow = table.getSelectedRow();
 
@@ -97,6 +125,12 @@ public class AdminManagerPasswordResetUI extends JPanel {
         return (Integer) model.getValueAt(modelRow, 0);
     }
 
+    /**
+     * Gets the logged-in administrator's credentials identifier.
+     *
+     * @return current administrator credentials ID
+     * @throws IllegalStateException if no user is logged in
+     */
     private int adminCredentialsID() {
         if (app.getCurrentUser() == null) {
             throw new IllegalStateException(
@@ -106,6 +140,9 @@ public class AdminManagerPasswordResetUI extends JPanel {
         return app.getCurrentUser().getCredentialsID();
     }
 
+    /**
+     * Confirms and approves the selected manager password-reset request.
+     */
     private void handleApprove() {
         int requestID = selectedRequestID();
 
@@ -142,6 +179,9 @@ public class AdminManagerPasswordResetUI extends JPanel {
         }
     }
 
+    /**
+     * Rejects the selected manager password-reset request.
+     */
     private void handleReject() {
         int requestID = selectedRequestID();
 
@@ -169,6 +209,9 @@ public class AdminManagerPasswordResetUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads pending manager requests and formats their request timestamps for display.
+     */
     private void refreshRequests() {
         try {
             model.setRowCount(0);

@@ -12,21 +12,30 @@ public class SubjectStudent {
     // The student's school email
     private final String email;
 
+    /**
+     * Creates the student details shown in a subject roster.
+     *
+     * @param studentID student's identifier
+     * @param studentName student's full name
+     * @param email student's email address
+     */
     public SubjectStudent(int studentID, String studentName, String email) {
         this.studentID = studentID;
         this.studentName = studentName;
         this.email = email;
     }
 
-    // Getters
+    /** @return the student's identifier */
     public int getStudentID() {
         return studentID;
     }
 
+    /** @return the student's full name */
     public String getStudentName() {
         return studentName;
     }
 
+    /** @return the student's email address */
     public String getEmail() {
         return email;
     }

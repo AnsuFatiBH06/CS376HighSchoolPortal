@@ -13,6 +13,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
+/**
+ * Enables school managers to create teacher accounts and assign teachers to subject offerings.
+ */
 public class ManagerTeacherUI extends JPanel {
     private final App app;
     private final TeacherManagementService service = new TeacherManagementService();
@@ -31,6 +34,11 @@ public class ManagerTeacherUI extends JPanel {
     private boolean loadingAssignments;
     private boolean assignmentsLoaded;
 
+    /**
+     * Creates the teacher-management tabs for account creation and subject assignment.
+     *
+     * @param app application controller used for navigation and manager session access
+     */
     public ManagerTeacherUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -58,6 +66,11 @@ public class ManagerTeacherUI extends JPanel {
         add(tabs, BorderLayout.CENTER);
     }
 
+    /**
+     * Builds the teacher account creation form and its clear/create actions.
+     *
+     * @return configured teacher creation form
+     */
     private JPanel buildCreationForm() {
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -85,6 +98,11 @@ public class ManagerTeacherUI extends JPanel {
         return form;
     }
 
+    /**
+     * Builds controls for selecting teachers and assigning them to subject offerings.
+     *
+     * @return configured assignment form
+     */
     private JPanel buildAssignmentForm() {
         JPanel panel = new JPanel(new BorderLayout(10, 14));
         JPanel form = new JPanel(new GridBagLayout());
@@ -118,6 +136,9 @@ public class ManagerTeacherUI extends JPanel {
         return panel;
     }
 
+    /**
+     * Loads the current manager's teachers and subject offerings asynchronously.
+     */
     private void refreshAssignments() {
         if (loadingAssignments) return;
         if (!(app.getCurrentUser() instanceof Manager manager)) {
@@ -133,12 +154,21 @@ public class ManagerTeacherUI extends JPanel {
         assignButton.setEnabled(false);
         assignmentStatus.setText("Loading teachers and subjects...");
         new SwingWorker<AssignmentOptions, Void>() {
+            /**
+             * Fetches teacher and subject-offering choices for the assignment controls.
+             *
+             * @return the available teachers and offerings
+             * @throws Exception if either list cannot be loaded
+             */
             @Override
             protected AssignmentOptions doInBackground() throws Exception {
                 return new AssignmentOptions(service.getTeachers(manager),
                         service.getSubjectOfferings(manager));
             }
 
+            /**
+             * Populates assignment selectors or displays a load failure.
+             */
             @Override
             protected void done() {
                 loadingAssignments = false;
@@ -171,6 +201,9 @@ public class ManagerTeacherUI extends JPanel {
         }.execute();
     }
 
+    /**
+     * Validates the selected teacher and offering, then asynchronously saves the assignment.
+     */
     private void assignTeacher() {
         if (!(app.getCurrentUser() instanceof Manager manager)) {
             JOptionPane.showMessageDialog(this, "Only a school manager can assign teachers.");
@@ -200,12 +233,21 @@ public class ManagerTeacherUI extends JPanel {
         refreshButton.setEnabled(false);
         assignmentStatus.setText("Saving assignment...");
         new SwingWorker<Void, Void>() {
+            /**
+             * Saves the selected teacher-to-offering assignment.
+             *
+             * @return {@code null} when the save completes
+             * @throws Exception if the assignment cannot be saved
+             */
             @Override
             protected Void doInBackground() throws Exception {
                 service.assignTeacher(manager, teacher.teacherID(), offering.subjectAcademicYearID());
                 return null;
             }
 
+            /**
+             * Reports the assignment result and refreshes available assignments on success.
+             */
             @Override
             protected void done() {
                 refreshButton.setEnabled(true);
@@ -228,15 +270,36 @@ public class ManagerTeacherUI extends JPanel {
         }.execute();
     }
 
+    /**
+     * Displays an operation error, exposing validation and SQL messages where useful.
+     *
+     * @param title dialog title
+     * @param cause cause of the failed operation
+     */
     private void showError(String title, Throwable cause) {
         String message = (cause instanceof IllegalArgumentException || cause instanceof java.sql.SQLException)
                 ? cause.getMessage() : "Operation failed. Check the application logs.";
         JOptionPane.showMessageDialog(this, message, title, JOptionPane.ERROR_MESSAGE);
     }
 
+    /**
+     * Holds the teacher and subject-offering choices loaded for assignment.
+     *
+     * @param teachers teachers available to the manager
+     * @param offerings subject offerings available for assignment
+     */
     private record AssignmentOptions(List<TeacherRepository.TeacherOption> teachers,
                                      List<TeacherRepository.SubjectOfferingOption> offerings) {}
 
+    /**
+     * Adds a labeled component to the teacher form at the specified row.
+     *
+     * @param form form panel receiving the controls
+     * @param c grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed beside the component
+     * @param input input component to add
+     */
     private void addField(JPanel form, GridBagConstraints c, int row,
                           String label, JComponent input) {
         c.gridy = row;
@@ -246,6 +309,9 @@ public class ManagerTeacherUI extends JPanel {
         form.add(input, c);
     }
 
+    /**
+     * Validates entered details and creates a teacher account asynchronously.
+     */
     private void createTeacher() {
         if (!(app.getCurrentUser() instanceof Manager manager)) {
             JOptionPane.showMessageDialog(this, "Only a school manager can create teachers.");
@@ -275,6 +341,12 @@ public class ManagerTeacherUI extends JPanel {
         createButton.setEnabled(false);
 
         new SwingWorker<TeacherRepository.CreatedTeacher, Void>() {
+            /**
+             * Creates a teacher account and clears the password buffer afterward.
+             *
+             * @return information about the created teacher
+             * @throws Exception if the account cannot be created
+             */
             @Override
             protected TeacherRepository.CreatedTeacher doInBackground() throws Exception {
                 try {
@@ -284,6 +356,9 @@ public class ManagerTeacherUI extends JPanel {
                 }
             }
 
+            /**
+             * Displays the creation result and clears the form or reports the failure.
+             */
             @Override
             protected void done() {
                 createButton.setEnabled(true);
@@ -313,6 +388,9 @@ public class ManagerTeacherUI extends JPanel {
         }.execute();
     }
 
+    /**
+     * Clears all teacher account fields, including password inputs.
+     */
     private void clearForm() {
         this.firstNameField.setText("");
         this.lastNameField.setText("");
@@ -322,6 +400,13 @@ public class ManagerTeacherUI extends JPanel {
         this.confirmField.setText("");
     }
 
+    /**
+     * Displays a yes/no confirmation dialog.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
         return JOptionPane.showConfirmDialog(this, message, title, JOptionPane.YES_NO_OPTION);
     }

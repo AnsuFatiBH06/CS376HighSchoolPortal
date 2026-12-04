@@ -22,7 +22,20 @@ public class TeacherAttendanceUI extends JPanel {
     private final JLabel message = new JLabel(" ");
     private final DefaultTableModel model = new DefaultTableModel(new String[]{
             "Student", "Subject", "Academic year", "Date", "Week", "Attendance"}, 0) {
+        /**
+         * Keeps pending attendance records read-only in the review table.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because records are reviewed with action buttons
+         */
         @Override public boolean isCellEditable(int row, int column) { return false; }
+        /**
+         * Supplies value types for date and week columns to support appropriate table sorting.
+         *
+         * @param column model column index
+         * @return value class for the requested column
+         */
         @Override public Class<?> getColumnClass(int column) {
             return column == 4 ? Integer.class : column == 3 ? java.time.LocalDate.class : String.class;
         }
@@ -32,6 +45,11 @@ public class TeacherAttendanceUI extends JPanel {
     private boolean busy;
     private long generation;
 
+    /**
+     * Creates the teacher attendance-review page and its review actions.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public TeacherAttendanceUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -67,12 +85,18 @@ public class TeacherAttendanceUI extends JPanel {
         updateControls();
     }
 
+    /**
+     * Clears the pending attendance table and its backing entries.
+     */
     private void clearRows() {
         table.clearSelection();
         entries = List.of();
         model.setRowCount(0);
     }
 
+    /**
+     * Enables review actions only when a row is selected and no load is in progress.
+     */
     private void updateControls() {
         boolean selected = !busy && table.getSelectedRow() >= 0;
         approve.setEnabled(selected);
@@ -81,10 +105,20 @@ public class TeacherAttendanceUI extends JPanel {
         table.setEnabled(!busy);
     }
 
+    /**
+     * Checks whether a worker result still belongs to the visible user's latest request.
+     *
+     * @param user user whose request started the worker
+     * @param ticket generation number captured when the worker started
+     * @return {@code true} when the request is still current
+     */
     private boolean current(User user, long ticket) {
         return generation == ticket && app.getCurrentUser() == user && isShowing();
     }
 
+    /**
+     * Loads pending attendance entries for the current teacher asynchronously.
+     */
     private void load() {
         if (busy) return;
         User user = app.getCurrentUser();
@@ -93,9 +127,18 @@ public class TeacherAttendanceUI extends JPanel {
         long ticket = ++generation;
         busy = true; updateControls(); message.setText("Loading pending attendance...");
         new SwingWorker<List<PendingAttendance>, Void>() {
+            /**
+             * Retrieves pending attendance records assigned to the teacher.
+             *
+             * @return pending attendance entries
+             * @throws Exception if the attendance query fails
+             */
             @Override protected List<PendingAttendance> doInBackground() throws Exception {
                 return service.listPendingForTeacher(user.getUserID());
             }
+            /**
+             * Populates the review table or reports a loading failure.
+             */
             @Override protected void done() {
                 if (!current(user, ticket)) return;
                 try {
@@ -111,6 +154,11 @@ public class TeacherAttendanceUI extends JPanel {
         }.execute();
     }
 
+    /**
+     * Confirms and saves the selected attendance review decision asynchronously.
+     *
+     * @param decision approval or rejection to apply to the selected entry
+     */
     private void review(ReviewDecision decision) {
         User user = app.getCurrentUser();
         int row = table.getSelectedRow();
@@ -124,10 +172,19 @@ public class TeacherAttendanceUI extends JPanel {
         long ticket = ++generation;
         busy = true; updateControls(); message.setText("Saving review...");
         new SwingWorker<Void, Void>() {
+            /**
+             * Persists the selected attendance decision.
+             *
+             * @return {@code null} when the review is saved
+             * @throws Exception if the review cannot be saved
+             */
             @Override protected Void doInBackground() throws Exception {
                 service.reviewAttendance(user.getUserID(), selected.attendanceID(), decision);
                 return null;
             }
+            /**
+             * Reports review completion and reloads the pending entries on success.
+             */
             @Override protected void done() {
                 if (!current(user, ticket)) return;
                 busy = false;

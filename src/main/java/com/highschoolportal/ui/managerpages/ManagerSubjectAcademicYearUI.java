@@ -32,6 +32,9 @@ import com.highschoolportal.services.SubjectAcademicYearService;
 import com.highschoolportal.services.SubjectManagementService;
 import com.highschoolportal.ui.RulesDialog;
 
+/**
+ * Assigns existing school subjects to academic years and configures their mark rules.
+ */
 public class ManagerSubjectAcademicYearUI extends JPanel {
 
     private final App app;
@@ -74,6 +77,13 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
                                                 },
                                                 0) {
 
+        /**
+         * Prevents direct edits to the subject list.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because assignments use the separate form
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -84,12 +94,22 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
 
     private int selectedSubjectID = -1;
 
+    /**
+     * Creates the subject-assignment page and refreshes subjects and academic years when shown.
+     *
+     * @param app application controller used for navigation and manager session access
+     */
     public ManagerSubjectAcademicYearUI(App app) {
         this.app = app;
 
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Refreshes subject and academic-year options when the page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshSubjects();
@@ -98,6 +118,9 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         });
     }
 
+    /**
+     * Builds the page layout, assignment form, subject table, and action controls.
+     */
     private void initializeComponents() {
 
         setLayout(new BorderLayout(12, 12));
@@ -177,6 +200,11 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         add(down, BorderLayout.SOUTH);
     }
 
+    /**
+     * Builds the assignment form and places its fields and action buttons.
+     *
+     * @return configured assignment form panel
+     */
     private JPanel buildAssignmentForm() {
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -205,6 +233,9 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         return form;
     }
 
+    /**
+     * Reloads academic-year options for the current manager.
+     */
     private void refreshAcademicYears() {
 
         academicYearCombo.removeAllItems();
@@ -223,6 +254,15 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         }
     }
 
+    /**
+     * Adds a labeled text field to the assignment form.
+     *
+     * @param panel form panel receiving the controls
+     * @param constraints grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed beside the field
+     * @param field text field to add
+     */
     private void addField(
             JPanel panel,
             GridBagConstraints constraints,
@@ -241,6 +281,15 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         panel.add(field, constraints);
     }
 
+    /**
+     * Adds a labeled core-subject checkbox to the assignment form.
+     *
+     * @param panel form panel receiving the controls
+     * @param constraints grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed beside the checkbox
+     * @param checkBox checkbox to add
+     */
     private void addField(
             JPanel panel,
             GridBagConstraints constraints,
@@ -259,6 +308,15 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         panel.add(checkBox, constraints);
     }
 
+    /**
+     * Adds a labeled academic-year selector to the assignment form.
+     *
+     * @param panel form panel receiving the controls
+     * @param constraints grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed beside the selector
+     * @param comboBox academic-year selector to add
+     */
     private void addField(
             JPanel panel,
             GridBagConstraints constraints,
@@ -277,6 +335,11 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         panel.add(comboBox, constraints);
     }
     
+    /**
+     * Shows an error related to subject assignment.
+     *
+     * @param message error details to display
+     */
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(
@@ -287,6 +350,13 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         );
     }
 
+    /**
+     * Displays a yes/no confirmation dialog.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -296,6 +366,9 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         );
     }
 
+    /**
+     * Validates and assigns the selected subject to the chosen academic year.
+     */
     private void assignSubject() {
 
         if(selectedSubjectID < 0) {
@@ -346,6 +419,9 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads the current manager's subjects into the selection table.
+     */
     private void refreshSubjects() {
 
         tableModel.setRowCount(0);
@@ -373,6 +449,9 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         }
     }
 
+    /**
+     * Records the ID of the subject selected in the sorted subject table.
+     */
     private void loadSelectedSubject() {
         int viewRow = subjectsTable.getSelectedRow();
 
@@ -385,6 +464,12 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
         selectedSubjectID = (int) tableModel.getValueAt(row, 0);
     }
 
+    /**
+     * Converts a subject database exception into a message suitable for display.
+     *
+     * @param exception exception raised while loading or assigning subjects
+     * @return message including available exception details
+     */
     private String databaseErrorMessage(Exception exception) {
 
         String message = exception.getMessage();
@@ -430,6 +515,9 @@ public class ManagerSubjectAcademicYearUI extends JPanel {
     //     }
     // }
 
+    /**
+     * Clears the selected subject and restores default mark and exam-series values.
+     */
     private void clearForm() {
         selectedSubjectID = -1;
         subjectsTable.clearSelection();

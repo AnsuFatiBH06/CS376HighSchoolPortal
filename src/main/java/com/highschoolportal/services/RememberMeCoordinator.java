@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 import java.util.OptionalInt;
 
+/** Coordinates local token storage, token validation, account restoration, and rotation. */
 public class RememberMeCoordinator {
 
     private final RememberMeService tokens =
@@ -17,6 +18,13 @@ public class RememberMeCoordinator {
     private final AuthenticationService auth =
             new AuthenticationService();
 
+    /**
+     * Creates and stores a remember-me token for the account.
+     *
+     * @param credentialsID account credential identifier
+     * @throws SQLException if token persistence in the repository fails
+     * @throws IOException if the local token cannot be stored
+     */
     public void remember(int credentialsID)
             throws SQLException, IOException {
 
@@ -30,6 +38,13 @@ public class RememberMeCoordinator {
         }
     }
 
+    /**
+     * Restores the saved login, removing invalid tokens and rotating valid ones.
+     *
+     * @return the restored login when the saved token and account are valid
+     * @throws SQLException if token validation, revocation, or account lookup fails
+     * @throws IOException if local token storage cannot be read, removed, or rotated
+     */
     public Optional<AuthenticationService.LoginResult> restore()
             throws SQLException, IOException {
 
@@ -64,6 +79,12 @@ public class RememberMeCoordinator {
         return result;
     }
 
+    /**
+     * Removes the local token and revokes it in the repository when present.
+     *
+     * @throws SQLException if repository revocation fails
+     * @throws IOException if the local token cannot be read or deleted
+     */
     public void forget() throws SQLException, IOException {
         Optional<String> saved = store.load();
 

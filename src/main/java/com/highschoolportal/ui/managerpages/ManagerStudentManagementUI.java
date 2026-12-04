@@ -22,6 +22,9 @@ import com.highschoolportal.model.IncompleteCurriculumStudent;
 import com.highschoolportal.model.StudentSummary;
 import com.highschoolportal.services.StudentManagementService;
 
+/**
+ * Lists a manager's students and supports filtering, notifications, and qualification lookup.
+ */
 public class ManagerStudentManagementUI extends JPanel {
 
     private final App app;
@@ -38,6 +41,13 @@ public class ManagerStudentManagementUI extends JPanel {
                     "DOB", "Academic Year", "Certificate Status"
             }, 0) {
 
+        /**
+         * Prevents edits to student rows in the management table.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because student details are not edited in this table
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -46,6 +56,11 @@ public class ManagerStudentManagementUI extends JPanel {
 
     private final JTable table = new JTable(model);
 
+    /**
+     * Creates the student-management page and its filtering and action controls.
+     *
+     * @param app application controller used for navigation and the manager session
+     */
     public ManagerStudentManagementUI(App app) {
         this.app = app;
 
@@ -106,6 +121,11 @@ public class ManagerStudentManagementUI extends JPanel {
                 event -> viewQualificationStatus());
 
         addComponentListener(new java.awt.event.ComponentAdapter() {
+            /**
+             * Resets filters and reloads subjects and students when the page is shown.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(
                     java.awt.event.ComponentEvent event) {
@@ -123,6 +143,11 @@ public class ManagerStudentManagementUI extends JPanel {
         });
     }
 
+    /**
+     * Gets the selected student's ID, accounting for table sorting.
+     *
+     * @return selected student ID, or {@code -1} when no student is selected
+     */
     private int selectedStudentID() {
         int selectedRow = table.getSelectedRow();
 
@@ -135,6 +160,9 @@ public class ManagerStudentManagementUI extends JPanel {
         return (Integer) model.getValueAt(modelRow, 0);
     }
 
+    /**
+     * Reloads the subject-code filter options for the current manager's school.
+     */
     private void loadSubjectCodes() {
         try {
             int managerID = app.getCurrentUser().getUserID();
@@ -155,6 +183,9 @@ public class ManagerStudentManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Replaces the table contents with all students belonging to the manager's school.
+     */
     private void showAllStudents() {
         try {
             int managerID = app.getCurrentUser().getUserID();
@@ -191,6 +222,9 @@ public class ManagerStudentManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Applies the selected subject, certificate-status, or incomplete-curriculum filter.
+     */
     private void applyFilters() {
         try {
             int managerID = app.getCurrentUser().getUserID();
@@ -270,6 +304,9 @@ public class ManagerStudentManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Resets all filters and restores the complete student list.
+     */
     private void clearFilters() {
         subjectCodeBox.setSelectedIndex(0);
         certificateStatusBox.setSelectedIndex(0);
@@ -278,6 +315,9 @@ public class ManagerStudentManagementUI extends JPanel {
         showAllStudents();
     }
 
+    /**
+     * Prompts for a message and sends it to the selected student.
+     */
     private void notifySelectedStudent() {
         int studentID = selectedStudentID();
 
@@ -318,6 +358,9 @@ public class ManagerStudentManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Displays the selected student's qualification status for a chosen academic year.
+     */
     private void viewQualificationStatus() {
         int studentID = selectedStudentID();
 
@@ -392,20 +435,39 @@ public class ManagerStudentManagementUI extends JPanel {
         }
     }
 
+    /**
+     * Represents an academic-year choice in the qualification-status selector.
+     */
     private static class AcademicYearOption {
 
         private final int academicYearID;
         private final String name;
 
+        /**
+         * Creates a display option for one academic year.
+         *
+         * @param academicYearID database identifier of the academic year
+         * @param name displayed academic-year name
+         */
         public AcademicYearOption(int academicYearID, String name) {
             this.academicYearID = academicYearID;
             this.name = name;
         }
 
+        /**
+         * Gets the database identifier of this academic year.
+         *
+         * @return academic year ID
+         */
         public int getAcademicYearID() {
             return academicYearID;
         }
 
+        /**
+         * Returns the academic-year name for display in a Swing selector.
+         *
+         * @return the displayed academic-year name
+         */
         @Override
         public String toString() {
             return name;

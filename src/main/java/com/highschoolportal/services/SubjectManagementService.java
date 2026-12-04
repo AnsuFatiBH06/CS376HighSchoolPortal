@@ -7,18 +7,32 @@ import com.highschoolportal.repository.SubjectRepository;
 import java.sql.SQLException;
 import java.util.List;
 
+/** Validates and manages subjects belonging to a manager's school. */
 public class SubjectManagementService {
 
     private final SubjectRepository subjectRepository;
 
+    /** Creates the service with the default subject repository. */
     public SubjectManagementService() {
         this(new SubjectRepository());
     }
 
+    /**
+     * Creates the service with a repository, primarily for package-level tests.
+     *
+     * @param subjectRepository repository used to access subjects
+     */
     SubjectManagementService(SubjectRepository subjectRepository) {
         this.subjectRepository = subjectRepository;
     }
 
+    /**
+     * Validates subject name and code syntax and length.
+     *
+     * @param name subject name
+     * @param code subject code
+     * @return {@code null} when valid, otherwise the first validation message
+     */
     public static String validateSubject(
             String name,
             String code
@@ -55,6 +69,14 @@ public class SubjectManagementService {
         return null;
     }
 
+    /**
+     * Validates the passing mark, maximum mark, and number of exam series.
+     *
+     * @param passMark minimum passing mark
+     * @param maxMark maximum mark
+     * @param examSeriesNumber number of exam series
+     * @return {@code null} when valid, otherwise the first validation message
+     */
     public static String validateRules(
             float passMark,
             float maxMark,
@@ -79,6 +101,17 @@ public class SubjectManagementService {
         return null;
     }
 
+    /**
+     * Creates a subject for an approved school after validating its details and uniqueness.
+     *
+     * @param manager manager creating the subject
+     * @param name subject name
+     * @param code subject code
+     * @return the created subject populated with its generated identifier
+     * @throws IllegalStateException if the manager lacks a school or its school is not approved
+     * @throws IllegalArgumentException if subject details are invalid or the name already exists
+     * @throws SQLException if subject data cannot be retrieved or stored
+     */
     public Subject createSubject(
             Manager manager,
             String name,
@@ -130,11 +163,25 @@ public class SubjectManagementService {
         return subjectRepository.create(subject);
     }
 
+    /**
+     * Lists subjects belonging to the manager's school.
+     *
+     * @param manager manager whose school scopes the results
+     * @return subjects for the manager's school
+     * @throws IllegalStateException if the manager is not associated with a school
+     * @throws SQLException if the repository cannot retrieve subjects
+     */
     public List<Subject> getSubjects(Manager manager) throws SQLException {
         validateManager(manager);
         return subjectRepository.findBySchoolID(manager.getSchoolID());
     }
 
+    /**
+     * Requires a signed-in manager associated with a school.
+     *
+     * @param manager manager to validate
+     * @throws IllegalStateException if no manager is supplied or the manager has no school
+     */
     private void validateManager(Manager manager) {
         if (manager == null) {
             throw new IllegalStateException(

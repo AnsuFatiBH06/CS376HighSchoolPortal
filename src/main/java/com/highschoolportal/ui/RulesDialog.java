@@ -8,10 +8,20 @@ import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
+/**
+ * Presents a supplied set of business rules in a modal, read-only dialog.
+ */
 public class RulesDialog extends JDialog {
     private JTextArea rulesArea;
     private JButton closeButton;
 
+    /**
+     * Creates and displays a modal dialog containing wrapped rule text and a close button.
+     *
+     * @param parent frame relative to which the dialog is positioned
+     * @param windowTitle title shown in the dialog's title bar
+     * @param ruleSet rule text to display
+     */
     public RulesDialog(JFrame parent, String windowTitle, String ruleSet) {
         super(parent, windowTitle, true);
 

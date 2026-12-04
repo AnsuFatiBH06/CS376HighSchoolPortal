@@ -12,8 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** Performs database operations for school-owned subjects. */
 public class SubjectRepository {
 
+    /**
+     * Checks whether a school's registration status is approved.
+     *
+     * @param schoolID school identifier
+     * @return {@code true} when the school exists and is approved
+     * @throws SQLException if the query fails
+     */
     public boolean isSchoolApproved(int schoolID) throws SQLException {
         String sql = "SELECT Status FROM School WHERE SchoolID = ?";
 
@@ -29,6 +37,14 @@ public class SubjectRepository {
         }
     }
 
+    /**
+     * Checks whether a subject name already exists for a school.
+     *
+     * @param schoolID school identifier
+     * @param name subject name
+     * @return {@code true} when a matching subject exists
+     * @throws SQLException if the query fails
+     */
     public boolean existsBySchoolAndName(int schoolID, String name)
             throws SQLException {
 
@@ -51,6 +67,13 @@ public class SubjectRepository {
         }
     }
 
+    /**
+     * Inserts a subject and returns it with the generated subject ID.
+     *
+     * @param subject subject data to insert
+     * @return inserted subject with its generated ID
+     * @throws SQLException if insertion fails or no generated ID is returned
+     */
     public Subject create(Subject subject) throws SQLException {
 
         String sql = """
@@ -94,6 +117,13 @@ public class SubjectRepository {
         }
     }
 
+    /**
+     * Lists subjects belonging to a school, ordered by name descending.
+     *
+     * @param schoolID school identifier
+     * @return subjects for the school
+     * @throws SQLException if the query or row mapping fails
+     */
     public List<Subject> findBySchoolID(int schoolID) throws SQLException {
 
         String sql = """
@@ -120,6 +150,14 @@ public class SubjectRepository {
         return subjects;
     }
 
+    /**
+     * Finds a subject only when both subject and school identifiers match.
+     *
+     * @param subjectID subject identifier
+     * @param schoolID school identifier
+     * @return matching subject, or empty when it does not belong to the school
+     * @throws SQLException if the query or row mapping fails
+     */
     public Optional<Subject> findByIDAndSchoolID(int subjectID, int schoolID) throws SQLException {
 
         String sql = """
@@ -142,6 +180,13 @@ public class SubjectRepository {
         }
     }
 
+    /**
+     * Converts a result-set row into a subject model.
+     *
+     * @param result current result-set row
+     * @return mapped subject
+     * @throws SQLException if a selected column cannot be read
+     */
     private Subject mapRow(ResultSet result) throws SQLException {
         return new Subject(
                 result.getInt("SubjectID"),

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests validation of academic-year dates and optional-subject rules. */
 class BusinessRuleServiceTest {
 
     private final LocalDate start =
@@ -15,6 +16,7 @@ class BusinessRuleServiceTest {
     private final LocalDate end =
             LocalDate.of(2027, 6, 30);
 
+    /** Verifies a valid academic year and subject configuration is accepted. */
     @Test
     void acceptsValidAcademicYearAndRules() {
 
@@ -28,6 +30,7 @@ class BusinessRuleServiceTest {
         ));
     }
 
+    /** Verifies a blank academic-year name is rejected. */
     @Test
     void rejectsBlankName() {
 
@@ -41,6 +44,7 @@ class BusinessRuleServiceTest {
         ).contains("name"));
     }
 
+    /** Verifies the end date must be later than the start date. */
     @Test
     void rejectsEndDateBeforeOrEqualToStartDate() {
 
@@ -54,6 +58,7 @@ class BusinessRuleServiceTest {
         ).contains("after"));
     }
 
+    /** Verifies a negative optional-subject minimum is rejected. */
     @Test
     void rejectsNegativeOptionalSubjectMinimum() {
 
@@ -67,6 +72,7 @@ class BusinessRuleServiceTest {
         ).contains("negative"));
     }
 
+    /** Verifies the optional-subject minimum cannot exceed its maximum. */
     @Test
     void rejectsMinimumOptionalSubjectsGreaterThanMaximum() {
 
@@ -80,6 +86,7 @@ class BusinessRuleServiceTest {
         ).contains("cannot exceed"));
     }
 
+    /** Verifies at least one passed subject must be required. */
     @Test
     void rejectsRequiredPassedSubjectsBelowOne() {
 

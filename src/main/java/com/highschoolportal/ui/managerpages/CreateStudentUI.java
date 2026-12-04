@@ -32,6 +32,9 @@ import com.highschoolportal.repository.SubjectAcademicYearRepository;
 import com.highschoolportal.services.StudentManagementService;
 import com.highschoolportal.services.SubjectAcademicYearService;
 
+/**
+ * Creates student accounts individually or imports multiple students from a CSV file.
+ */
 public class CreateStudentUI extends JPanel {
 
     private final App app;
@@ -51,6 +54,11 @@ public class CreateStudentUI extends JPanel {
     private final JLabel statusLabel = new JLabel(" ");
     private final JProgressBar progressBar = new JProgressBar();
 
+    /**
+     * Creates the student form and loads available academic years when shown.
+     *
+     * @param app application controller used for navigation and manager session access
+     */
     public CreateStudentUI(App app) {
         this.app = app;
 
@@ -110,6 +118,11 @@ public class CreateStudentUI extends JPanel {
         importButton.addActionListener(event -> importStudents());
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Loads academic-year choices when the student form becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshAcademicYears();
@@ -117,6 +130,15 @@ public class CreateStudentUI extends JPanel {
         });
     }
 
+    /**
+     * Adds a labeled component to the student form at the specified row.
+     *
+     * @param form form panel receiving the controls
+     * @param c grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed beside the input
+     * @param field input component to add
+     */
     private void addField(JPanel form, GridBagConstraints c,
                           int row, String label, JComponent field) {
         c.gridx = 0;
@@ -128,6 +150,11 @@ public class CreateStudentUI extends JPanel {
     }
 
     // Locks or unlocks the form while an import is running
+    /**
+     * Enables or disables form controls and shows progress during an import.
+     *
+     * @param busy {@code true} while an import is running
+     */
     private void setBusy(boolean busy) {
         backButton.setEnabled(!busy);
         createButton.setEnabled(!busy);
@@ -140,6 +167,9 @@ public class CreateStudentUI extends JPanel {
         progressBar.setVisible(busy);
     }
 
+    /**
+     * Creates and enrolls one student using the entered details and selected academic year.
+     */
     private void createStudent() {
         var yearOption = (SubjectAcademicYearRepository.AcademicYearOption) academicYearCombo.getSelectedItem();
 
@@ -188,6 +218,9 @@ public class CreateStudentUI extends JPanel {
     }
 
     // Optional bulk option: imports students from a CSV file into the academic year above
+    /**
+     * Selects a CSV file and imports its student records asynchronously.
+     */
     private void importStudents() {
 
         var yearOption = (SubjectAcademicYearRepository.AcademicYearOption) academicYearCombo.getSelectedItem();
@@ -228,6 +261,12 @@ public class CreateStudentUI extends JPanel {
 
         new SwingWorker<StudentImportResult, int[]>() {
 
+            /**
+             * Imports the chosen CSV and publishes progress from the worker thread.
+             *
+             * @return import result including created count and row errors
+             * @throws Exception if the import operation fails
+             */
             @Override
             protected StudentImportResult doInBackground() throws Exception {
                 return service.importStudentsFromCsv(
@@ -236,6 +275,11 @@ public class CreateStudentUI extends JPanel {
             }
 
             // Runs on the Swing thread whenever progress is reported
+            /**
+             * Updates the progress bar and status label with the latest import counts.
+             *
+             * @param chunks progress updates published by the background import
+             */
             @Override
             protected void process(List<int[]> chunks) {
                 int[] latest = chunks.get(chunks.size() - 1);
@@ -248,6 +292,9 @@ public class CreateStudentUI extends JPanel {
                         + " of " + latest[1]);
             }
 
+            /**
+             * Displays the completed import summary or reports the worker failure.
+             */
             @Override
             protected void done() {
                 setBusy(false);
@@ -314,6 +361,9 @@ public class CreateStudentUI extends JPanel {
         }.execute();
     }
 
+    /**
+     * Reloads academic-year choices for the currently logged-in manager.
+     */
     private void refreshAcademicYears() {
 
         academicYearCombo.removeAllItems();
@@ -332,6 +382,11 @@ public class CreateStudentUI extends JPanel {
         }
     }
 
+    /**
+     * Shows an error while loading academic years or working with student creation.
+     *
+     * @param message error details to display
+     */
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(

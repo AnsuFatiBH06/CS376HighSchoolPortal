@@ -5,8 +5,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests subject-name, subject-code, and examination-rule validation. */
 class SubjectManagementServiceTest {
 
+    /** Verifies a valid subject name and code are accepted. */
     @Test
     void acceptsValidSchoolDetails() {
 
@@ -20,6 +22,7 @@ class SubjectManagementServiceTest {
         ));
     }
 
+    /** Verifies a blank subject name is rejected. */
     @Test
     void rejectsBlankName() {
 
@@ -33,6 +36,7 @@ class SubjectManagementServiceTest {
         ).contains("Subject Name"));
     }
 
+    /** Verifies a blank subject code is rejected. */
     @Test
     void rejectsBlankCode() {
 
@@ -46,6 +50,7 @@ class SubjectManagementServiceTest {
         ).contains("Subject Code"));
     }
 
+    /** Verifies a subject name shorter than the allowed range is rejected. */
     @Test
     void rejectsShortName() {
 
@@ -59,6 +64,7 @@ class SubjectManagementServiceTest {
         ).contains("between 3 and 45 characters"));
     }
 
+    /** Verifies a subject name longer than the allowed range is rejected. */
     @Test
     void rejectsLongName() {
 
@@ -72,6 +78,7 @@ class SubjectManagementServiceTest {
         ).contains("between 3 and 45 characters"));
     }
 
+    /** Verifies a subject name containing invalid characters is rejected. */
     @Test
     void rejectsInvalidName() {
 
@@ -81,6 +88,7 @@ class SubjectManagementServiceTest {
         ).contains("valid subject name"));
     }
 
+    /** Verifies a subject code shorter than the allowed range is rejected. */
     @Test
     void rejectsShortCode() {
 
@@ -90,6 +98,7 @@ class SubjectManagementServiceTest {
         ).contains("between 3 and 15 characters"));
     }
 
+    /** Verifies a subject code longer than the allowed range is rejected. */
     @Test
     void rejectsLongCode() {
 
@@ -99,6 +108,7 @@ class SubjectManagementServiceTest {
         ).contains("between 3 and 15 characters"));
     }
 
+    /** Verifies subject codes must use uppercase letters, digits, or hyphens. */
     @Test
     void rejectsInvalidCode() {
 
@@ -108,6 +118,7 @@ class SubjectManagementServiceTest {
         ).contains("uppercase letters, numbers, and hyphens"));
     }
 
+    /** Verifies a negative pass mark is rejected. */
     @Test
     void rejectsNegativePassMark() {
 
@@ -118,6 +129,7 @@ class SubjectManagementServiceTest {
         ).contains("pass mark cannot be negative"));
     }
 
+    /** Verifies a negative maximum mark is rejected. */
     @Test
     void rejectsNegativeMaxMark() {
 
@@ -128,6 +140,7 @@ class SubjectManagementServiceTest {
         ).contains("maximum mark cannot be negative"));
     }
 
+    /** Verifies equal pass and maximum marks are accepted. */
     @Test
     void acceptsPassMarkEqualToMaxMark() {
 
@@ -138,6 +151,7 @@ class SubjectManagementServiceTest {
         ));
     }
 
+    /** Verifies a pass mark greater than the maximum mark is rejected. */
     @Test
     void rejectsPassMarkGreaterThanMaxMark() {
 
@@ -148,6 +162,7 @@ class SubjectManagementServiceTest {
         ).contains("pass mark cannot exceed the maximum mark"));
     }
 
+    /** Verifies the maximum supported number of exam series is accepted. */
     @Test
     void acceptsFourExams() {
 
@@ -158,6 +173,7 @@ class SubjectManagementServiceTest {
         ));
     }
 
+    /** Verifies zero exam series is rejected. */
     @Test
     void rejectsZeroExams() {
 
@@ -168,6 +184,7 @@ class SubjectManagementServiceTest {
         ).contains("should be between 1 and 4"));
     }
 
+    /** Verifies more than four exam series are rejected. */
     @Test
     void rejectsMoreThanFourExams() {
 

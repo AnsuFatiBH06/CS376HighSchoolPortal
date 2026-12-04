@@ -24,6 +24,16 @@ public class StudentTeachingMaterial {
     // The date and time the material was uploaded
     private final LocalDateTime uploadDate;
 
+    /**
+     * Creates a teaching-material entry for display to a student.
+     *
+     * @param materialID material identifier
+     * @param weekNumber teaching week associated with the material
+     * @param subjectName subject containing the material
+     * @param teacherName name of the uploading teacher
+     * @param filePath location of the material file
+     * @param uploadDate time the material was uploaded
+     */
     public StudentTeachingMaterial(int materialID, int weekNumber, String subjectName,
                                    String teacherName, String filePath,
                                    LocalDateTime uploadDate) {
@@ -35,27 +45,32 @@ public class StudentTeachingMaterial {
         this.uploadDate = uploadDate;
     }
 
-    // Getters
+    /** @return the material identifier */
     public int getMaterialID() {
         return materialID;
     }
 
+    /** @return the teaching week associated with the material */
     public int getWeekNumber() {
         return weekNumber;
     }
 
+    /** @return the subject containing the material */
      public String getSubjectName() {
         return subjectName;
     }
 
+    /** @return the name of the uploading teacher */
     public String getTeacherName() {
         return teacherName;
     }
 
+    /** @return the material file location */
     public String getFilePath() {
         return filePath;
     }
 
+    /** @return the time the material was uploaded */
     public LocalDateTime getUploadDate() {
         return uploadDate;
     }

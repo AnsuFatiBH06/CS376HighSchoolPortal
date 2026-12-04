@@ -14,6 +14,9 @@ import javax.swing.JPanel;
 import com.highschoolportal.app.App;
 import com.highschoolportal.ui.PageNames;
 
+/**
+ * Provides system administrators navigation to school, manager, and password-request pages.
+ */
 public class SystemAdminHomePageUI extends JPanel {
 
     private final App app;
@@ -26,11 +29,19 @@ public class SystemAdminHomePageUI extends JPanel {
     private JButton viewPasswordRequestsButton;
     private JButton logoutButton;
 
+    /**
+     * Creates the administrator home page and initializes its navigation controls.
+     *
+     * @param app application controller used to navigate and log out
+     */
     public SystemAdminHomePageUI(App app) {
         this.app = app;
         initializeComponents();
     }
 
+    /**
+     * Builds the administrator dashboard and wires each button to its destination.
+     */
     public void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -86,6 +97,13 @@ public class SystemAdminHomePageUI extends JPanel {
         logoutButton.addActionListener(event -> handleLogout());
     }
 
+    /**
+     * Prompts the administrator to confirm an action.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return the option selected in the confirmation dialog
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -95,6 +113,9 @@ public class SystemAdminHomePageUI extends JPanel {
         );
     }
 
+    /**
+     * Logs out only after the administrator confirms the request.
+     */
     private void handleLogout() {
         if (showConfirmationPrompt(
                                 "Are you sure of logging out?", 

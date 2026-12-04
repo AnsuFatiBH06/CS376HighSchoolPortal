@@ -19,17 +19,30 @@ import java.awt.event.ComponentEvent;
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.SchoolAdministrationService;
 
+/**
+ * Displays rejected school registrations in a sortable, read-only table.
+ */
 public class RejectedSchoolsUI extends JPanel {
     private final App app;
     private final SchoolAdministrationService service = new SchoolAdministrationService();
     private JTable schoolsTable;
     private DefaultTableModel tableModel;
 
+    /**
+     * Creates the rejected-schools view and refreshes it when shown.
+     *
+     * @param app application controller used for page navigation
+     */
     public RejectedSchoolsUI(App app) {
         this.app = app;
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Reloads rejected schools when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshSchools();
@@ -37,6 +50,9 @@ public class RejectedSchoolsUI extends JPanel {
         });
     }
 
+    /**
+     * Configures the page layout, rejected-school table, and back navigation.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -71,6 +87,13 @@ public class RejectedSchoolsUI extends JPanel {
                         },
                         0
                 ) {
+        /**
+         * Keeps rejected-school records read-only.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because this page does not edit school records
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -90,6 +113,9 @@ public class RejectedSchoolsUI extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /**
+     * Reloads the table with schools whose registration was rejected.
+     */
     private void refreshSchools() {
         try {
             tableModel.setRowCount(0);

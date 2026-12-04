@@ -15,8 +15,19 @@ import com.highschoolportal.model.SystemAdmin;
 import com.highschoolportal.model.User;
 import com.highschoolportal.model.Manager.SuperManagerStatus;
 
+/** Loads role-specific profile data as application user objects. */
 public class UserRepository {
 
+    /**
+     * Loads a user profile for a credential ID and declared account role.
+     *
+     * @param credentialsId credential identifier
+     * @param role account role selecting the profile table
+     * @return role-specific user when found, or empty for invalid IDs, null roles,
+     *         or missing profiles
+     * @throws SQLException if the query fails, the role cannot be mapped, or duplicate
+     *         profiles exist
+     */
     public Optional<User> findByCredentialsId(
             int credentialsId,
             Credentials.Role role

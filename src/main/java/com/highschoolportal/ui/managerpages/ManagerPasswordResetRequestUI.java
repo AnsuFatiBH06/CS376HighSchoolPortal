@@ -7,6 +7,9 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
+/**
+ * Collects a manager's email and proposed password for administrator-reviewed reset.
+ */
 public class ManagerPasswordResetRequestUI extends JPanel {
     private final App app;
     private final PasswordResetService service = new PasswordResetService();
@@ -15,6 +18,11 @@ public class ManagerPasswordResetRequestUI extends JPanel {
     private final JPasswordField newPasswordField = new JPasswordField(25);
     private final JPasswordField confirmPasswordField = new JPasswordField(25);
 
+    /**
+     * Creates the manager password-reset request form.
+     *
+     * @param app application controller used for return navigation
+     */
     public ManagerPasswordResetRequestUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -54,6 +62,15 @@ public class ManagerPasswordResetRequestUI extends JPanel {
         backButton.addActionListener(event -> this.app.goBack());
     }
 
+    /**
+     * Places a labeled input component at the requested form row.
+     *
+     * @param form panel receiving the label and field
+     * @param c grid constraints reused to position the components
+     * @param row row index for the field
+     * @param label text shown beside the field
+     * @param field input component to add
+     */
     private void addField(JPanel form, GridBagConstraints c,
                           int row, String label, JComponent field) {
         c.gridx = 0;
@@ -64,6 +81,9 @@ public class ManagerPasswordResetRequestUI extends JPanel {
         form.add(field, c);
     }
 
+    /**
+     * Validates matching password entries and submits a manager reset request.
+     */
     private void submitRequest() {
         String email = emailField.getText().trim();
         String newPassword = new String(newPasswordField.getPassword());

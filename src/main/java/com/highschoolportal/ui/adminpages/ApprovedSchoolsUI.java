@@ -10,17 +10,30 @@ import java.awt.event.ComponentEvent;
 import com.highschoolportal.app.App;
 import com.highschoolportal.services.SchoolAdministrationService;
 
+/**
+ * Displays approved schools in a sortable, read-only table for system administrators.
+ */
 public class ApprovedSchoolsUI extends JPanel {
     private final App app;
     private final SchoolAdministrationService service = new SchoolAdministrationService();
     private JTable schoolsTable;
     private DefaultTableModel tableModel;
 
+    /**
+     * Creates the approved-schools view and loads its data whenever the page is shown.
+     *
+     * @param app application controller used for page navigation
+     */
     public ApprovedSchoolsUI(App app) {
         this.app = app;
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Refreshes the approved-school list when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshSchools();
@@ -28,6 +41,9 @@ public class ApprovedSchoolsUI extends JPanel {
         });
     }
 
+    /**
+     * Builds the page layout, table model, and return-to-home navigation control.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -56,6 +72,13 @@ public class ApprovedSchoolsUI extends JPanel {
                                 "Status"
                         },
                         0) {
+        /**
+         * Keeps the approved-school table read-only.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because school records cannot be edited here
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -75,6 +98,9 @@ public class ApprovedSchoolsUI extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /**
+     * Replaces the table contents with the schools currently approved by the service.
+     */
     private void refreshSchools() {
         try {
             tableModel.setRowCount(0);

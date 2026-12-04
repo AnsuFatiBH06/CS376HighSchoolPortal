@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
+/** Tests teaching-service validation for enrollment and material operations. */
 class TeachingServiceTest {
 
+    /** Verifies an invalid teacher ID is rejected when listing enrolled students. */
     @Test
     void rejectsInvalidTeacherIDForEnrolledStudents() {
 
@@ -18,6 +20,7 @@ class TeachingServiceTest {
         assertTrue(exception.getMessage().contains("Teacher"));
     }
 
+    /** Verifies an invalid subject ID is rejected when listing enrolled students. */
     @Test
     void rejectsInvalidSubjectForEnrolledStudents() {
 
@@ -29,6 +32,7 @@ class TeachingServiceTest {
         assertTrue(exception.getMessage().contains("subject"));
     }
 
+    /** Verifies a PDF upload with valid identifiers is accepted. */
     @Test
     void acceptsValidTeachingMaterialUpload() {
 
@@ -40,6 +44,7 @@ class TeachingServiceTest {
         ));
     }
 
+    /** Verifies an invalid teacher ID is rejected for material upload. */
     @Test
     void rejectsInvalidTeacherForTeachingMaterialUpload() {
 
@@ -51,6 +56,7 @@ class TeachingServiceTest {
         ).contains("Teacher"));
     }
 
+    /** Verifies an invalid subject ID is rejected for material upload. */
     @Test
     void rejectsInvalidSubjectForTeachingMaterialUpload() {
 
@@ -62,6 +68,7 @@ class TeachingServiceTest {
         ).contains("subject"));
     }
 
+    /** Verifies a nonpositive week is rejected for material upload. */
     @Test
     void rejectsInvalidWeekForTeachingMaterialUpload() {
 
@@ -73,6 +80,7 @@ class TeachingServiceTest {
         ).contains("week number"));
     }
 
+    /** Verifies a non-PDF material filename is rejected. */
     @Test
     void rejectsNonPdfTeachingMaterialUpload() {
 
@@ -84,6 +92,7 @@ class TeachingServiceTest {
         ).contains("PDF file"));
     }
 
+    /** Verifies an invalid student ID is rejected when listing materials. */
     @Test
     void rejectsInvalidStudentForTeachingMaterials() {
 
@@ -95,6 +104,7 @@ class TeachingServiceTest {
         assertTrue(exception.getMessage().contains("Student"));
     }
 
+    /** Verifies an invalid subject ID is rejected when listing materials. */
     @Test
     void rejectsInvalidSubjectForTeachingMaterials() {
 
@@ -106,6 +116,7 @@ class TeachingServiceTest {
         assertTrue(exception.getMessage().contains("subject"));
     }
 
+    /** Verifies an invalid student ID is rejected when downloading material. */
     @Test
     void rejectsInvalidStudentForTeachingMaterialDownload() {
 
@@ -117,6 +128,7 @@ class TeachingServiceTest {
         assertTrue(exception.getMessage().contains("Student"));
     }
 
+    /** Verifies an invalid material ID is rejected when downloading material. */
     @Test
     void rejectsInvalidMaterialForTeachingMaterialDownload() {
 

@@ -8,16 +8,57 @@ import java.util.*;
 
 /** Teacher exam marking with database ownership checks and atomic result updates. */
 public class ExamMarkRepository {
-    @FunctionalInterface public interface ConnectionProvider { Connection open() throws SQLException; }
+    /** Opens a database connection for exam-mark operations. */
+    @FunctionalInterface
+    public interface ConnectionProvider {
+        /**
+         * Opens a database connection.
+         *
+         * @return open connection
+         * @throws SQLException if a connection cannot be opened
+         */
+        Connection open() throws SQLException;
+    }
     private final ConnectionProvider connections;
+    /** Creates the repository using the application's default database connection. */
     public ExamMarkRepository() { this(() -> MySQLConnect.getInstance().getConnection()); }
+    /**
+     * Creates the repository with a supplied connection provider.
+     *
+     * @param connections connection source used by repository operations
+     * @throws NullPointerException if {@code connections} is null
+     */
     public ExamMarkRepository(ConnectionProvider connections) { this.connections = Objects.requireNonNull(connections); }
 
+    /** Exam configuration, existing marks, and calculated result for one student subject. */
     public record MarkEntry(int detailID, String student, String subject, String academicYear,
                             int seriesCount, BigDecimal passMark, BigDecimal maxMark,
                             boolean examOpen, boolean frozen, Map<Integer, BigDecimal> marks,
                             BigDecimal finalMark, String resultStatus) {
+        /**
+         * Copies marks into an immutable, series-number-sorted map.
+         *
+         * @param detailID student enrollment detail identifier
+         * @param student student display name
+         * @param subject subject display name
+         * @param academicYear academic-year display name
+         * @param seriesCount configured number of exam series
+         * @param passMark configured passing mark
+         * @param maxMark configured maximum mark
+         * @param examOpen whether the exam period is open
+         * @param frozen whether the enrollment result is frozen
+         * @param marks examination marks keyed by series number
+         * @param finalMark calculated final mark, if available
+         * @param resultStatus calculated result status
+         * @throws NullPointerException if {@code marks} is null
+         */
         public MarkEntry { marks = Collections.unmodifiableMap(new TreeMap<>(marks)); }
+        /**
+         * Reports whether this entry has an open exam period, is not frozen,
+         * and has valid exam configuration.
+         *
+         * @return {@code true} when a teacher may edit the mark entry
+         */
         public boolean editable() { return examOpen && !frozen && ExamMarkRules.validConfiguration(seriesCount, passMark, maxMark); }
     }
 
@@ -40,6 +81,14 @@ public class ExamMarkRepository {
           AND offering.AcademicYearID=enrol.AcademicYearID
         """;
 
+    /**
+     * Lists marks and exam configuration for offerings assigned to the identified teacher.
+     *
+     * @param teacherID teacher identifier
+     * @param credentialID teacher credentials identifier
+     * @return teacher-owned mark entries with marks grouped by series
+     * @throws SQLException if the query fails
+     */
     public List<MarkEntry> listForTeacher(int teacherID, int credentialID) throws SQLException {
         String sql = """
             SELECT d.DetailID, CONCAT(st.FName,' ',st.LName) AS StudentName,
@@ -75,6 +124,18 @@ public class ExamMarkRepository {
         return result;
     }
 
+    /**
+     * Validates and transactionally stores a mark, then recalculates the result.
+     *
+     * @param teacherID teacher identifier
+     * @param credentialID teacher credentials identifier
+     * @param detailID student enrollment detail
+     * @param series examination series number
+     * @param mark mark value to store
+     * @return calculated final mark and result status
+     * @throws IllegalArgumentException if the mark or series is invalid
+     * @throws SQLException if authorization, update, or transaction processing fails
+     */
     public ExamMarkRules.Result saveMark(int teacherID,int credentialID,int detailID,int series,BigDecimal mark) throws SQLException {
         mark=ExamMarkRules.validateMark(mark);
         try(Connection c=connections.open()) {

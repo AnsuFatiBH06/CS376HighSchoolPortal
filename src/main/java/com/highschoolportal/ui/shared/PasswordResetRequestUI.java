@@ -7,11 +7,19 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
+/**
+ * Collects a teacher or student's email address to submit a password-reset request.
+ */
 public class PasswordResetRequestUI extends JPanel {
     private final App app;
     private final PasswordResetService service = new PasswordResetService();
     private final JTextField emailField = new JTextField(25);
 
+    /**
+     * Creates the shared password-reset request form.
+     *
+     * @param app application controller used for return navigation
+     */
     public PasswordResetRequestUI(App app) {
         this.app = app;
         setLayout(new BorderLayout(12, 12));
@@ -48,6 +56,9 @@ public class PasswordResetRequestUI extends JPanel {
         backButton.addActionListener(event -> this.app.goBack());
     }
 
+    /**
+     * Submits the entered email address and clears it after a successful request.
+     */
     private void submitRequest() {
         try {
             service.submitRequest(emailField.getText());

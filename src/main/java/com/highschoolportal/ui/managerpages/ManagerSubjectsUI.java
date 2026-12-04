@@ -27,6 +27,9 @@ import com.highschoolportal.model.Subject;
 import com.highschoolportal.services.SubjectManagementService;
 import com.highschoolportal.ui.RulesDialog;
 
+/**
+ * Supports creation and browsing of the subjects registered for a manager's school.
+ */
 public class ManagerSubjectsUI extends JPanel {
 
     private final App app;
@@ -62,10 +65,21 @@ public class ManagerSubjectsUI extends JPanel {
 
     private int selectedSubjectID = -1;
 
+    /**
+     * Creates the subject page with its standard subject-management service.
+     *
+     * @param app application controller used for navigation and session access
+     */
     public ManagerSubjectsUI(App app) {
         this(app, new SubjectManagementService());
     }
 
+    /**
+     * Creates the subject page with an explicitly supplied service.
+     *
+     * @param app application controller used for navigation and session access
+     * @param subjectManagementService service used to create and list subjects
+     */
     ManagerSubjectsUI(App app, SubjectManagementService subjectManagementService) {
         this.app = app;
         this.subjectManagementService = subjectManagementService;
@@ -73,6 +87,11 @@ public class ManagerSubjectsUI extends JPanel {
         initializeComponents();
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Refreshes the subject list when this page becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 refreshSubjects();
@@ -80,6 +99,9 @@ public class ManagerSubjectsUI extends JPanel {
         });
     }
 
+    /**
+     * Configures the subject form, table, navigation, and event handlers.
+     */
     private void initializeComponents() {
 
         setLayout(new BorderLayout(12, 12));
@@ -188,6 +210,15 @@ public class ManagerSubjectsUI extends JPanel {
         });
     }
 
+    /**
+     * Adds a labeled text field to the subject form at the specified row.
+     *
+     * @param panel form panel receiving the controls
+     * @param constraints grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed for the field
+     * @param field text field to add
+     */
     private void addField(
             JPanel panel,
             GridBagConstraints constraints,
@@ -206,6 +237,9 @@ public class ManagerSubjectsUI extends JPanel {
         panel.add(field, constraints);
     }
 
+    /**
+     * Validates and creates a subject for the logged-in manager's school.
+     */
     private void createSubject() {
 
         Manager manager = (Manager) app.getCurrentUser();
@@ -252,6 +286,9 @@ public class ManagerSubjectsUI extends JPanel {
         }
     }
 
+    /**
+     * Reloads subjects for the current manager into the table.
+     */
     public void refreshSubjects() {
 
         tableModel.setRowCount(0);
@@ -284,6 +321,9 @@ public class ManagerSubjectsUI extends JPanel {
         }
     }
 
+    /**
+     * Copies the selected table row's subject name and code into the form.
+     */
     private void loadSelectedSubject() {
         int viewRow = subjectsTable.getSelectedRow();
 
@@ -303,6 +343,9 @@ public class ManagerSubjectsUI extends JPanel {
         // examSeriesNumberField.setText(String.valueOf(tableModel.getValueAt(row, 6)));
     }
 
+    /**
+     * Clears the subject form and table selection.
+     */
     private void clearForm() {
         selectedSubjectID = -1;
         subjectsTable.clearSelection();
@@ -316,6 +359,13 @@ public class ManagerSubjectsUI extends JPanel {
         // examSeriesNumberField.setText("1");
     }
 
+    /**
+     * Displays a yes/no confirmation dialog.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -325,6 +375,11 @@ public class ManagerSubjectsUI extends JPanel {
         );
     }
 
+    /**
+     * Shows an error message in the subject-management page.
+     *
+     * @param message error details to display
+     */
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(
@@ -335,6 +390,12 @@ public class ManagerSubjectsUI extends JPanel {
         );
     }
 
+    /**
+     * Converts a subject database exception into an actionable UI message.
+     *
+     * @param exception exception raised while loading or saving subjects
+     * @return message suitable for display, including exception details
+     */
     private String databaseErrorMessage(Exception exception) {
 
         String message = exception.getMessage();

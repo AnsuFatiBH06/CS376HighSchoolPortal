@@ -5,8 +5,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests acceptance and validation errors for school registration details. */
 class SchoolRegistrationServiceTest {
 
+    /** Verifies valid school name, email, domain, and address are accepted. */
     @Test
     void acceptsValidSchoolDetails() {
 
@@ -18,6 +20,7 @@ class SchoolRegistrationServiceTest {
         ));
     }
 
+    /** Verifies a blank school name is rejected. */
     @Test
     void rejectsBlankSchoolName() {
 
@@ -29,6 +32,7 @@ class SchoolRegistrationServiceTest {
         ).contains("School Name"));
     }
 
+    /** Verifies a blank school email is rejected. */
     @Test
     void rejectsBlankEmail() {
 
@@ -40,6 +44,7 @@ class SchoolRegistrationServiceTest {
         ).contains("School Email"));
     }
 
+    /** Verifies a blank email domain is rejected. */
     @Test
     void rejectsBlankEmailDomain() {
 
@@ -51,6 +56,7 @@ class SchoolRegistrationServiceTest {
         ).contains("School Email Domain"));
     }
 
+    /** Verifies a blank school address is rejected. */
     @Test
     void rejectsBlankAddress() {
 
@@ -62,6 +68,7 @@ class SchoolRegistrationServiceTest {
         ).contains("School Address"));
     }
 
+    /** Verifies a school name shorter than the allowed range is rejected. */
     @Test
     void rejectsShortSchoolName() {
 
@@ -73,6 +80,7 @@ class SchoolRegistrationServiceTest {
         ).contains("between 4 and 35 characters"));
     }
 
+    /** Verifies a school name longer than the allowed range is rejected. */
     @Test
     void rejectsLongSchoolName() {
 
@@ -84,6 +92,7 @@ class SchoolRegistrationServiceTest {
         ).contains("between 4 and 35 characters"));
     }
 
+    /** Verifies unsupported characters in a school name are rejected. */
     @Test
     void rejectsInvalidSchoolName() {
 
@@ -95,6 +104,7 @@ class SchoolRegistrationServiceTest {
         ).contains("invalid characters"));
     }
 
+    /** Verifies an email without a valid address format is rejected. */
     @Test
     void rejectsInvalidEmail() {
 
@@ -106,6 +116,7 @@ class SchoolRegistrationServiceTest {
         ).contains("valid school email"));
     }
 
+    /** Verifies an invalid email domain is rejected. */
     @Test
     void rejectsInvalidEmailDomain() {
 
@@ -117,6 +128,7 @@ class SchoolRegistrationServiceTest {
         ).contains("valid email domain"));
     }
 
+    /** Verifies the email address must match the configured school domain. */
     @Test
     void rejectsUnmatchingEmailAndDomain() {
 
@@ -128,6 +140,7 @@ class SchoolRegistrationServiceTest {
         ).contains("Email must match"));
     }
 
+    /** Verifies an address shorter than the allowed range is rejected. */
     @Test
     void rejectsShortAddress() {
 
@@ -139,6 +152,7 @@ class SchoolRegistrationServiceTest {
         ).contains("between 10 and 100 characters"));
     }
 
+    /** Verifies an address longer than the allowed range is rejected. */
     @Test
     void rejectsLongAddress() {
 
@@ -150,6 +164,7 @@ class SchoolRegistrationServiceTest {
         ).contains("between 10 and 100 characters"));
     }
 
+    /** Verifies unsupported characters in a school address are rejected. */
     @Test
     void rejectsInvalidAddress() {
 

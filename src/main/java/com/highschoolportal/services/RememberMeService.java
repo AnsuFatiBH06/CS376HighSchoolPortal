@@ -12,19 +12,34 @@ import java.util.OptionalInt;
 
 import com.highschoolportal.repository.RememberMeTokenRepository;
 
+/** Creates, validates, hashes, and revokes persistent remember-me tokens. */
 public class RememberMeService {
 
     private final RememberMeTokenRepository repository;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    /** Creates the service with the default token repository. */
     public RememberMeService() {
         this(new RememberMeTokenRepository());
     }
 
+    /**
+     * Creates the service with a specific token repository.
+     *
+     * @param repository repository used to persist token hashes
+     */
     public RememberMeService(RememberMeTokenRepository repository) {
         this.repository = repository;
     }
 
+    /**
+     * Generates a random token and stores only its SHA-256 hash.
+     *
+     * @param credentialsID account credential identifier
+     * @return the raw token to retain on the client
+     * @throws IllegalArgumentException if the credential ID is not positive
+     * @throws SQLException if the token hash cannot be saved
+     */
     public String createToken(int credentialsID) throws SQLException {
 
         if (credentialsID <= 0) {
@@ -43,6 +58,13 @@ public class RememberMeService {
         return token;
     }
 
+    /**
+     * Looks up the account associated with a nonblank token.
+     *
+     * @param token raw token to validate
+     * @return the active account ID when the token is valid; otherwise empty
+     * @throws SQLException if token lookup fails
+     */
     public OptionalInt validateToken(String token)
             throws SQLException {
 
@@ -55,6 +77,12 @@ public class RememberMeService {
         );
     }
 
+    /**
+     * Revokes a nonblank token; null or blank values are ignored.
+     *
+     * @param token raw token to revoke
+     * @throws SQLException if token revocation fails
+     */
     public void revokeToken(String token) throws SQLException {
 
         if (token == null || token.isBlank()) {
@@ -64,6 +92,13 @@ public class RememberMeService {
         repository.revoke(hashToken(token));
     }
 
+    /**
+     * Encodes a token's SHA-256 digest as lowercase hexadecimal.
+     *
+     * @param token token to hash
+     * @return hexadecimal SHA-256 digest
+     * @throws IllegalStateException if SHA-256 is unavailable
+     */
     private String hashToken(String token) {
 
         try {

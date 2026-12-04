@@ -29,12 +29,22 @@ import com.highschoolportal.model.StudentSummary;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
+/** Creates, enrolls, searches, and manages student records and curriculum status. */
 public class StudentManagementService {
 
     private static final long MAX_CSV_SIZE_BYTES = 1_000_000;
     private static final int MAX_CSV_STUDENTS = 500;
 
-    // Creates a new student and enrolls the student in the selected academic year
+    /**
+     * Creates a student account, enrolls the student, and adds core subjects atomically.
+     *
+     * @param managerID manager creating the student
+     * @param request student name, date of birth, and selected academic year
+     * @return the new student's identifier
+     * @throws IllegalArgumentException if the request is invalid or the manager/year
+     *         is not associated with a school
+     * @throws SQLException if account creation or enrollment fails
+     */
     public int createStudentAndEnroll(int managerID, StudentEnrollmentRequest request)
             throws SQLException {
 
@@ -141,7 +151,14 @@ public class StudentManagementService {
         }
     }
 
-    // Returns all students enrolled in the logged in manager's school
+    /**
+     * Lists students and their academic-year status in the manager's school.
+     *
+     * @param managerID logged-in manager identifier
+     * @return student summaries ordered by student ID
+     * @throws IllegalArgumentException if the manager is not associated with a school
+     * @throws SQLException if student data cannot be retrieved
+     */
     public List<StudentSummary> getAllStudents(int managerID) throws SQLException {
 
         // A valid manager ID is required before connecting to the database
@@ -197,8 +214,13 @@ public class StudentManagementService {
     /**
      * Validates the student details entered by a School Manager.
      *
-     * Returns null when the details are valid.
-     * Returns an error message when the details are invalid.
+     * Checks names, ISO date of birth, and academic-year selection.
+     *
+     * @param firstName student's first name
+     * @param lastName student's last name
+     * @param dateOfBirth date in {@code YYYY-MM-DD} format
+     * @param academicYearID selected academic-year identifier
+     * @return {@code null} when valid, otherwise the first validation message
      */
     static String validateStudentEnrollmentDetails(String firstName, String lastName,
                                                    String dateOfBirth, int academicYearID) {
@@ -244,7 +266,14 @@ public class StudentManagementService {
         return null;
     }
 
-    // Finds the school ID linked to the logged-in Manager
+    /**
+     * Looks up the school associated with a manager.
+     *
+     * @param managerID manager identifier
+     * @return associated school identifier
+     * @throws IllegalArgumentException if the manager is missing or unassigned to a school
+     * @throws SQLException if the lookup fails
+     */
     private int findManagerSchoolID(int managerID) throws SQLException {
 
         String sql = "SELECT SchoolID FROM Manager WHERE ManagerID = ?";
@@ -265,7 +294,14 @@ public class StudentManagementService {
         }
     }
 
-    // Finds the email domain belonging to the Manager's school
+    /**
+     * Retrieves and trims the configured email domain for a school.
+     *
+     * @param schoolID school identifier
+     * @return configured school email domain
+     * @throws IllegalArgumentException if the school is missing or has no domain
+     * @throws SQLException if the lookup fails
+     */
     private String findSchoolEmailDomain(int schoolID) throws SQLException {
 
         String sql = "SELECT EmailDomain FROM School WHERE SchoolID = ?";
@@ -292,7 +328,15 @@ public class StudentManagementService {
         }
     }
 
-    // Generates a student email address using the school's email domain
+    /**
+     * Builds a lowercase {@code first.last@domain} address from the supplied names.
+     *
+     * @param firstName student's first name
+     * @param lastName student's last name
+     * @param emailDomain school's configured email domain
+     * @return generated student email address
+     * @throws IllegalArgumentException if the resulting email is malformed
+     */
     private String generateStudentEmail(String firstName, String lastName,
                                         String emailDomain) {
 
@@ -311,7 +355,15 @@ public class StudentManagementService {
         return email;
     }
 
-    // Checks that the selected academic year belongs to the Manager's school
+    /**
+     * Confirms that an academic year belongs to the specified school.
+     *
+     * @param connection active database connection
+     * @param academicYearID academic year identifier
+     * @param schoolID school identifier
+     * @throws IllegalArgumentException if the year does not belong to the school
+     * @throws SQLException if the ownership query fails
+     */
     private void ensureAcademicYearBelongsToSchool(Connection connection,
                                                    int academicYearID,
                                                    int schoolID) throws SQLException {
@@ -335,7 +387,14 @@ public class StudentManagementService {
         }
     }
 
-    // Creates a student credentials record
+    /**
+     * Inserts active student credentials that require a password change at first login.
+     *
+     * @param connection active database connection
+     * @param passwordHash hash to store for the initial password
+     * @return generated credentials identifier
+     * @throws SQLException if insertion fails or no generated identifier is returned
+     */
     private int createStudentCredentials(Connection connection, String passwordHash)
             throws SQLException {
 
@@ -361,7 +420,19 @@ public class StudentManagementService {
         }
     }
 
-    // Creates a student record
+    /**
+     * Inserts the student profile linked to its school and credentials.
+     *
+     * @param connection active database connection
+     * @param firstName student's first name
+     * @param lastName student's last name
+     * @param email generated school email
+     * @param dateOfBirth student's date of birth
+     * @param schoolID school identifier
+     * @param credentialsID credentials identifier
+     * @return generated student identifier
+     * @throws SQLException if insertion fails or no generated identifier is returned
+     */
     private int createStudent(Connection connection, String firstName, String lastName,
                               String email, Date dateOfBirth, int schoolID,
                               int credentialsID) throws SQLException {
@@ -393,7 +464,15 @@ public class StudentManagementService {
         }
     }
 
-    // Enrolls the student in the selected academic year
+    /**
+     * Creates the student's academic-year enrollment with results initially processing.
+     *
+     * @param connection active database connection
+     * @param studentID student identifier
+     * @param academicYearID academic year identifier
+     * @return generated enrollment identifier
+     * @throws SQLException if insertion fails or no generated identifier is returned
+     */
     private int createStudentAcademicYear(Connection connection, int studentID,
                                           int academicYearID) throws SQLException {
 
@@ -420,7 +499,16 @@ public class StudentManagementService {
         }
     }
 
-    // Adds every core subject of the academic year to the student's curriculum
+    /**
+     * Inserts curriculum detail rows for all core subjects offered in the year.
+     *
+     * @param connection active database connection
+     * @param studentAcademicYearID student enrollment identifier
+     * @param academicYearID academic year identifier
+     * @param studentName student name snapshot
+     * @param academicYearName academic-year name snapshot
+     * @throws SQLException if the curriculum rows cannot be inserted
+     */
     private void addCoreSubjectsToCurriculum(Connection connection,
                                              int studentAcademicYearID,
                                              int academicYearID,
@@ -449,7 +537,15 @@ public class StudentManagementService {
         }
     }
 
-    // Finds the name of the selected academic year
+    /**
+     * Retrieves the name of an academic year.
+     *
+     * @param connection active database connection
+     * @param academicYearID academic year identifier
+     * @return academic-year name
+     * @throws IllegalArgumentException if the year does not exist
+     * @throws SQLException if the lookup fails
+     */
     private String findAcademicYearName(Connection connection, int academicYearID)
             throws SQLException {
 
@@ -468,7 +564,16 @@ public class StudentManagementService {
         }
     }
 
-    // Manager can filter students through subject code and/or certificate status
+    /**
+     * Filters the manager's school students by subject code and/or certificate status.
+     *
+     * @param managerID manager identifier
+     * @param subjectCode optional subject code filter
+     * @param certificateStatus optional certificate status filter
+     * @return matching student summaries, possibly empty
+     * @throws IllegalArgumentException if the manager is not associated with a school
+     * @throws SQLException if the query fails
+     */
     public List<StudentSummary> filterStudents(int managerID, String subjectCode,
                                                String certificateStatus)
             throws SQLException {
@@ -561,7 +666,13 @@ public class StudentManagementService {
         return students;
     }
 
-    // Validates the filters entered by a school manager
+    /**
+     * Validates optional subject-code and certificate-status filters.
+     *
+     * @param subjectCode optional subject code
+     * @param certificateStatus optional certificate status
+     * @return {@code null} if both filters are valid, otherwise a validation message
+     */
     public static String validateStudentFilters(String subjectCode, String certificateStatus) {
 
         // The subject code is optional
@@ -586,7 +697,15 @@ public class StudentManagementService {
         return null;
     }
 
-    // Returns students with incomplete curricula
+    /**
+     * Lists students in the manager's school who selected fewer than the required
+     * number of optional subjects.
+     *
+     * @param managerID manager identifier
+     * @return students whose optional-subject curriculum is incomplete
+     * @throws IllegalArgumentException if the manager is invalid or unassigned
+     * @throws SQLException if the query fails
+     */
     public List<IncompleteCurriculumStudent> getStudentsWithIncompleteCurricula(int managerID)
             throws SQLException {
 
@@ -659,6 +778,14 @@ public class StudentManagementService {
         return students;
     }
 
+    /**
+     * Lists students whose enrollment has not been marked curriculum-complete.
+     *
+     * @param managerID manager identifier
+     * @return incomplete-curriculum students in the manager's school
+     * @throws IllegalArgumentException if the manager is invalid or unassigned
+     * @throws SQLException if the query fails
+     */
     public List<IncompleteCurriculumStudent> getStudentsWithIncompleteCurriculaNEW(
         int managerID)
         throws SQLException {
@@ -768,7 +895,15 @@ public class StudentManagementService {
         return students;
     }
 
-    // Saves a notification for a student with an incomplete curriculum
+    /**
+     * Saves a notification from a manager for a student.
+     *
+     * @param managerID manager sending the notification
+     * @param studentID recipient student
+     * @param message notification text
+     * @throws IllegalArgumentException if an ID or message is invalid
+     * @throws SQLException if the notification cannot be saved
+     */
     public void notifyStudent(int managerID, int studentID, String message)
             throws SQLException {
 
@@ -795,7 +930,14 @@ public class StudentManagementService {
         }
     }
 
-    // Returns unread notifications for a logged in student
+    /**
+     * Retrieves unread notifications for a student, newest first.
+     *
+     * @param studentID logged-in student identifier
+     * @return unread notification messages
+     * @throws IllegalArgumentException if the student ID is not positive
+     * @throws SQLException if notifications cannot be retrieved
+     */
     public List<String> getStudentNotifications(int studentID) throws SQLException {
 
         if (studentID <= 0) {
@@ -826,7 +968,14 @@ public class StudentManagementService {
         return notifications;
     }
 
-    // Validates the notification details entered by a school manager
+    /**
+     * Validates IDs and message length for a manager-to-student notification.
+     *
+     * @param managerID sending manager identifier
+     * @param studentID recipient student identifier
+     * @param message notification text
+     * @return {@code null} if valid, otherwise the first validation message
+     */
     static String validateNotification(int managerID, int studentID, String message) {
 
         // a logged in manager is required
@@ -853,7 +1002,14 @@ public class StudentManagementService {
         return null;
     }
 
-    // Gets school's subjects
+    /**
+     * Lists subject codes for the manager's school.
+     *
+     * @param managerID manager identifier
+     * @return distinct subject codes in ascending order
+     * @throws IllegalArgumentException if the manager is not associated with a school
+     * @throws SQLException if the query fails
+     */
     public List<String> getSubjectCodes(int managerID) throws SQLException {
 
         int schoolID = findManagerSchoolID(managerID);
@@ -882,8 +1038,14 @@ public class StudentManagementService {
         return subjectCodes;
     }
 
-    // Returns all academic years in which the student is enrolled.
-    // The map contains AcademicYearID -> AcademicYearName.
+    /**
+     * Lists the academic years in which a student is enrolled, keyed by year ID.
+     *
+     * @param studentID logged-in student identifier
+     * @return academic-year ID to name mappings ordered by start date descending
+     * @throws IllegalArgumentException if the student ID is not positive
+     * @throws SQLException if the query fails
+     */
     public Map<Integer, String> getStudentAcademicYears(int studentID)
             throws SQLException {
 
@@ -922,6 +1084,12 @@ public class StudentManagementService {
         return academicYears;
     }
 
+    /**
+     * Recalculates and saves qualification status for every enrollment in an academic year.
+     *
+     * @param academicYearID academic year to finalize
+     * @throws SQLException if enrollments cannot be read or their statuses cannot be saved
+     */
     public void finalizeAcademicYear(
         int academicYearID)
         throws SQLException {
@@ -978,8 +1146,16 @@ public class StudentManagementService {
         }
     }
 
-    // Returns the qualification status for a student.
-    // The student can only access their own academic-year enrolment.
+    /**
+     * Calculates and stores the signed-in student's qualification status for a year.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic year identifier
+     * @return {@code Results Processing}, {@code Unqualified}, or {@code Qualified}
+     * @throws IllegalArgumentException if either identifier is invalid or the student
+     *         is not enrolled in the year
+     * @throws SQLException if qualification data cannot be read or saved
+     */
     public String getQualificationStatusForStudent(
             int studentID,
             int academicYearID) throws SQLException {
@@ -997,7 +1173,17 @@ public class StudentManagementService {
         );
     }
 
-    // Returns the qualification status for a student belonging to the Manager's school.
+    /**
+     * Calculates and stores qualification status for a student in the manager's school.
+     *
+     * @param managerID manager identifier
+     * @param studentID student identifier
+     * @param academicYearID academic year identifier
+     * @return {@code Results Processing}, {@code Unqualified}, or {@code Qualified}
+     * @throws IllegalArgumentException if an ID is invalid or the student is not
+     *         enrolled in the manager's school and year
+     * @throws SQLException if qualification data cannot be read or saved
+     */
     public String getQualificationStatusForManager(
             int managerID,
             int studentID,
@@ -1018,8 +1204,16 @@ public class StudentManagementService {
         );
     }
 
-    // Calculates the qualification status and saves it in StudentAcademicYear.
-    // A schoolID of null means the request is being made by the student.
+    /**
+     * Calculates qualification from subject results and stores it on the enrollment.
+     *
+     * @param studentID student identifier
+     * @param academicYearID academic year identifier
+     * @param schoolID optional school ID restricting the lookup to a manager's school
+     * @return {@code Results Processing}, {@code Unqualified}, or {@code Qualified}
+     * @throws IllegalArgumentException if the enrollment is not found in the optional school
+     * @throws SQLException if results cannot be queried or the status cannot be saved
+     */
     private String calculateAndSaveQualificationStatus(
             int studentID,
             int academicYearID,
@@ -1178,7 +1372,15 @@ public class StudentManagementService {
         }
     }
 
-    // Returns academic years for a student belonging to the Manager's school.
+    /**
+     * Lists academic years for a student belonging to the manager's school.
+     *
+     * @param managerID manager identifier
+     * @param studentID student identifier
+     * @return academic-year ID to name mappings ordered by start date descending
+     * @throws IllegalArgumentException if either identifier is invalid
+     * @throws SQLException if the query fails
+     */
     public Map<Integer, String> getStudentAcademicYearsForManager(
             int managerID,
             int studentID) throws SQLException {
@@ -1224,7 +1426,17 @@ public class StudentManagementService {
         return academicYears;
     }
 
-    // Optional bulk option without progress reporting
+    /**
+     * Imports students from a CSV file without a progress callback.
+     *
+     * @param managerID manager performing the import
+     * @param academicYearID year in which to enroll imported students
+     * @param csvFile CSV file with student names and dates of birth
+     * @return import result containing created count and any row errors
+     * @throws IllegalArgumentException if the file or import inputs are invalid
+     * @throws SQLException if database access fails
+     * @throws IOException if the file cannot be read
+     */
     public StudentImportResult importStudentsFromCsv(int managerID, int academicYearID,
                                                      File csvFile)
             throws SQLException, IOException {
@@ -1232,8 +1444,18 @@ public class StudentManagementService {
         return importStudentsFromCsv(managerID, academicYearID, csvFile, null);
     }
 
-    // Optional bulk option: creates many students from a CSV file in one academic year.
-    // The progress listener (may be null) receives (studentsProcessed, totalStudents).
+    /**
+     * Validates a CSV import before creating its students, then reports row progress.
+     *
+     * @param managerID manager performing the import
+     * @param academicYearID year in which to enroll imported students
+     * @param csvFile UTF-8 CSV file with optional header and student rows
+     * @param progressListener optional callback receiving processed and total row counts
+     * @return import result containing created count and any validation or creation errors
+     * @throws IllegalArgumentException if the file, row count, or import inputs are invalid
+     * @throws SQLException if database access fails
+     * @throws IOException if the file cannot be read
+     */
     public StudentImportResult importStudentsFromCsv(int managerID, int academicYearID,
                                                      File csvFile,
                                                      BiConsumer<Integer, Integer> progressListener)
@@ -1399,7 +1621,12 @@ public class StudentManagementService {
         return result;
     }
 
-    // Removes spaces and surrounding quotes from a CSV cell
+    /**
+     * Trims a CSV cell and removes one matching pair of surrounding double quotes.
+     *
+     * @param cell raw CSV cell value
+     * @return cleaned cell value
+     */
     private static String cleanCsvCell(String cell) {
 
         String cleaned = cell.trim();
@@ -1411,7 +1638,12 @@ public class StudentManagementService {
         return cleaned;
     }
 
-    // Checks that a value is a valid YYYY-MM-DD date
+    /**
+     * Checks whether a value parses as an ISO local date.
+     *
+     * @param value date text to check
+     * @return {@code true} when the value is a valid ISO date
+     */
     private static boolean isValidDate(String value) {
 
         try {
@@ -1422,7 +1654,13 @@ public class StudentManagementService {
         }
     }
 
-    // Checks whether any account in the system already uses this email
+    /**
+     * Checks all account tables for a case-insensitive email match.
+     *
+     * @param email email address to search for
+     * @return {@code true} if any account uses the address
+     * @throws SQLException if the lookup fails
+     */
     private boolean emailExists(String email) throws SQLException {
 
         String sql = """

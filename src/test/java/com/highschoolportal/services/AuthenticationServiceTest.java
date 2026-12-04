@@ -15,6 +15,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Tests login and remembered-login behavior with fake credential and user repositories. */
 class AuthenticationServiceTest {
 
     private FakeCredentialsRepository credentialsRepo;
@@ -24,6 +25,7 @@ class AuthenticationServiceTest {
     private final String email = "test@example.com";
     private final String password = "TestPassword123!";
 
+    /** Creates fresh fakes and a matching test user before each scenario. */
     @BeforeEach
     void setup() {
         credentialsRepo = new FakeCredentialsRepository();
@@ -39,6 +41,12 @@ class AuthenticationServiceTest {
         );
     }
 
+    /**
+     * Builds a test account with the requested status and password-change flag.
+     * @param status account status to assign
+     * @param mustChangePassword whether login should require a password change
+     * @return a credential containing a BCrypt hash of the test password
+     */
     private Credentials account(
             Credentials.Status status,
             boolean mustChangePassword) {
@@ -55,6 +63,7 @@ class AuthenticationServiceTest {
         );
     }
 
+    /** Verifies a correct password authenticates an active account. */
     @Test
     void correctPasswordAllowsLogin() throws SQLException {
         credentialsRepo.account = Optional.of(
@@ -70,6 +79,7 @@ class AuthenticationServiceTest {
         assertEquals(1, result.get().user().getCredentialsID());
     }
 
+    /** Verifies an incorrect password does not authenticate. */
     @Test
     void incorrectPasswordIsRejected() throws SQLException {
         credentialsRepo.account = Optional.of(
@@ -83,6 +93,7 @@ class AuthenticationServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    /** Verifies an unknown email does not authenticate. */
     @Test
     void unknownEmailIsRejected() throws SQLException {
         credentialsRepo.account = Optional.empty();
@@ -92,6 +103,7 @@ class AuthenticationServiceTest {
         );
     }
 
+    /** Verifies inactive credentials cannot authenticate. */
     @Test
     void inactiveAccountIsRejected() throws SQLException {
         credentialsRepo.account = Optional.of(
@@ -103,6 +115,7 @@ class AuthenticationServiceTest {
         );
     }
 
+    /** Verifies a required password change is exposed in the login result. */
     @Test
     void requiredPasswordChangeIsReturned() throws SQLException {
         credentialsRepo.account = Optional.of(
@@ -117,6 +130,7 @@ class AuthenticationServiceTest {
         assertTrue(result.get().mustChangePassword());
     }
 
+    /** Verifies remembered login is refused while a password change is required. */
     @Test
     void rememberedLoginRejectsPasswordChangeRequirement()
             throws SQLException {
@@ -128,6 +142,7 @@ class AuthenticationServiceTest {
         assertTrue(service.restoreLogin(1).isEmpty());
     }
 
+    /** Verifies remembered login restores an active account. */
     @Test
     void rememberedLoginRestoresActiveAccount()
             throws SQLException {
@@ -142,26 +157,41 @@ class AuthenticationServiceTest {
         assertEquals(Credentials.Role.Admin, result.get().role());
     }
 
+    /** Supplies a configurable credential for authentication tests. */
     static class FakeCredentialsRepository
             extends CredentialsRepository {
 
         Optional<Credentials> account = Optional.empty();
 
+        /** Returns the configured credential irrespective of the lookup email.
+         * @param email email used for the lookup
+         * @return the configured optional account
+         */
         @Override
         public Optional<Credentials> findByEmail(String email) {
             return account;
         }
 
+        /** Returns the configured credential irrespective of the lookup ID.
+         * @param credentialsID ID used for the lookup
+         * @return the configured optional account
+         */
         @Override
         public Optional<Credentials> findById(int credentialsID) {
             return account;
         }
     }
 
+    /** Supplies a configurable user for authentication tests. */
     static class FakeUserRepository extends UserRepository {
 
         Optional<User> user = Optional.empty();
 
+        /** Returns the configured user for any credentials and role.
+         * @param credentialsID credential ID used for the lookup
+         * @param role role used for the lookup
+         * @return the configured optional user
+         */
         @Override
         public Optional<User> findByCredentialsId(
                 int credentialsID,

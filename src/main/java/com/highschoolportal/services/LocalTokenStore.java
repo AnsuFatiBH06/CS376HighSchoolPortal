@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/** Persists the remember-me token in a private file under the user's home directory. */
 public class LocalTokenStore {
 
     private final Path directory = Path.of(
@@ -26,6 +27,13 @@ public class LocalTokenStore {
     private final Path tokenFile =
             directory.resolve("remember-token");
 
+    /**
+     * Saves a nonblank token and restricts access to the token directory and file.
+     *
+     * @param token nonblank remember-me token
+     * @throws IllegalArgumentException if the token is null or blank
+     * @throws IOException if the file cannot be created, written, or secured
+     */
     public void save(String token) throws IOException {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("Invalid token");
@@ -51,6 +59,12 @@ public class LocalTokenStore {
         }
     }
 
+    /**
+     * Reads and trims the saved token, returning empty when no usable token exists.
+     *
+     * @return the saved nonblank token, if present
+     * @throws IOException if the token file cannot be secured or read
+     */
     public Optional<String> load() throws IOException {
         if (!Files.isRegularFile(tokenFile)) {
             return Optional.empty();
@@ -68,10 +82,21 @@ public class LocalTokenStore {
                 : Optional.of(token);
     }
 
+    /**
+     * Deletes the saved token file if it exists.
+     *
+     * @throws IOException if the token file cannot be deleted
+     */
     public void delete() throws IOException {
         Files.deleteIfExists(tokenFile);
     }
 
+    /**
+     * Restricts a path to its owner using POSIX permissions or a Windows ACL.
+     *
+     * @param path file or directory whose access is restricted
+     * @throws IOException if the platform cannot apply restrictive permissions
+     */
     private void restrictAccess(Path path) throws IOException {
         PosixFileAttributeView posix =
                 Files.getFileAttributeView(

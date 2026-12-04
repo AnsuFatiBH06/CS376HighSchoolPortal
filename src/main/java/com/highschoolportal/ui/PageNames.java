@@ -1,5 +1,8 @@
 package com.highschoolportal.ui;
 
+/**
+ * Defines stable page identifiers used by the application's navigation controller.
+ */
 public class PageNames {
     // Login
     public static final String LOGIN = "LOGIN";

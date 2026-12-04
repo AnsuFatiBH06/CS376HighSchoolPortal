@@ -21,6 +21,9 @@ import com.highschoolportal.services.StudentCurriculumService;
 import com.highschoolportal.services.StudentManagementService;
 import com.highschoolportal.ui.RulesDialog;
 
+/**
+ * Displays a student's curriculum and supports selecting optional subjects before confirmation.
+ */
 public class StudentCurriculumUI extends JPanel {
 
         private final App app;
@@ -74,6 +77,11 @@ public class StudentCurriculumUI extends JPanel {
             """
         ;
 
+        /**
+         * Creates the curriculum tabs and loads the logged-in student's academic years on display.
+         *
+         * @param app application controller used for session access and navigation
+         */
         public StudentCurriculumUI(App app) {
 
                 this.app = app;
@@ -90,6 +98,11 @@ public class StudentCurriculumUI extends JPanel {
                 initializeComponents();
 
                 addComponentListener(new ComponentAdapter() {
+                        /**
+                         * Loads curriculum data when this page becomes visible.
+                         *
+                         * @param event component visibility event
+                         */
                         @Override
                         public void componentShown(ComponentEvent event) {
                                 Student student = (Student) app.getCurrentUser();
@@ -108,6 +121,9 @@ public class StudentCurriculumUI extends JPanel {
                 // loadAcademicYears();
         }
 
+        /**
+         * Builds the academic-year selector, curriculum tabs, and page navigation controls.
+         */
         private void initializeComponents() {
 
                 setLayout(new BorderLayout(10, 10));
@@ -163,6 +179,11 @@ public class StudentCurriculumUI extends JPanel {
                 confirmButton.addActionListener(e -> handleConfirm());
         }
 
+        /**
+         * Builds the tab for browsing available optionals and staging a selection.
+         *
+         * @return configured subject-selection panel
+         */
         private JPanel createSelectionTab() {
 
                 JPanel panel = new JPanel();
@@ -189,6 +210,13 @@ public class StudentCurriculumUI extends JPanel {
                 availableModel = new DefaultTableModel(
                                 new Object[] { "Code", "Subject" },
                                 0) {
+                        /**
+                         * Keeps available-subject rows read-only.
+                         *
+                         * @param row model row being queried
+                         * @param column model column being queried
+                         * @return {@code false} because subjects are selected using the action buttons
+                         */
                         @Override
                         public boolean isCellEditable(int row, int column) {
                                 return false;
@@ -269,6 +297,16 @@ public class StudentCurriculumUI extends JPanel {
 
                 selectedList.setCellRenderer(new DefaultListCellRenderer() {
 
+                        /**
+                         * Displays each pending subject by its code and name.
+                         *
+                         * @param list list whose item is being rendered
+                         * @param value value being rendered
+                         * @param index item index
+                         * @param isSelected whether the item is selected
+                         * @param cellHasFocus whether the item has focus
+                         * @return renderer label configured with the subject's code and name
+                         */
                         @Override
                         public Component getListCellRendererComponent(
                                         JList<?> list,
@@ -318,6 +356,11 @@ public class StudentCurriculumUI extends JPanel {
                 return panel;
         }
 
+        /**
+         * Builds the tab showing the current core and selected optional subjects.
+         *
+         * @return configured curriculum display panel
+         */
         private JPanel createCurriculumTab() {
 
                 JPanel panel = new JPanel();
@@ -342,6 +385,13 @@ public class StudentCurriculumUI extends JPanel {
                 coreModel = new DefaultTableModel(
                                 new Object[] { "Code", "Subject" },
                                 0) {
+                        /**
+                         * Keeps the core-subject rows read-only.
+                         *
+                         * @param row model row being queried
+                         * @param column model column being queried
+                         * @return {@code false} because curriculum rows are display-only
+                         */
                         @Override
                         public boolean isCellEditable(int row, int column) {
                                 return false;
@@ -365,6 +415,13 @@ public class StudentCurriculumUI extends JPanel {
                 selectedModel = new DefaultTableModel(
                                 new Object[] { "Code", "Subject" },
                                 0) {
+                        /**
+                         * Keeps selected-subject rows read-only.
+                         *
+                         * @param row model row being queried
+                         * @param column model column being queried
+                         * @return {@code false} because curriculum rows are display-only
+                         */
                         @Override
                         public boolean isCellEditable(int row, int column) {
                                 return false;
@@ -388,6 +445,9 @@ public class StudentCurriculumUI extends JPanel {
         // ACADEMIC YEARS
         // ----------------------------------
 
+        /**
+         * Loads the academic years in which this student is enrolled.
+         */
         private void loadAcademicYears() {
 
                 try {
@@ -426,6 +486,9 @@ public class StudentCurriculumUI extends JPanel {
                 }
         }
 
+        /**
+         * Loads rules and curriculum data for the currently selected academic year.
+         */
         private void refreshSelectedAcademicYear() {
 
                 if (academicYearCombo == null) {
@@ -476,6 +539,11 @@ public class StudentCurriculumUI extends JPanel {
         // CURRICULUM DISPLAY
         // ----------------------------------
 
+        /**
+         * Reloads core and selected optional subjects into the curriculum display tables.
+         *
+         * @throws SQLException if curriculum data cannot be retrieved
+         */
         private void refreshCurriculumTab() throws SQLException {
 
                 coreModel.setRowCount(0);
@@ -512,6 +580,11 @@ public class StudentCurriculumUI extends JPanel {
         // AVAILABLE SUBJECTS
         // ----------------------------------
 
+        /**
+         * Reloads optional subjects available for selection in the selected academic year.
+         *
+         * @throws SQLException if available subjects cannot be retrieved
+         */
         private void refreshSelectionTab() throws SQLException {
 
                 availableModel.setRowCount(0);
@@ -536,6 +609,9 @@ public class StudentCurriculumUI extends JPanel {
         // ADD / REMOVE SUBJECTS
         // ----------------------------------
 
+        /**
+         * Adds the selected available subject to the pending selection if limits allow it.
+         */
         private void handleAdd() {
 
                 if (curriculumComplete || academicYearEnded) {
@@ -575,6 +651,9 @@ public class StudentCurriculumUI extends JPanel {
                 updateCounter();
         }
 
+        /**
+         * Removes the selected subject from the pending optional-subject selection.
+         */
         private void handleRemove() {
 
                 if (curriculumComplete || academicYearEnded) {
@@ -595,6 +674,13 @@ public class StudentCurriculumUI extends JPanel {
                 updateCounter();
         }
 
+        /**
+         * Checks whether a subject identifier is already present in a pending list.
+         *
+         * @param model pending subject list to inspect
+         * @param subjectID subject identifier to search for
+         * @return {@code true} if the list already contains the subject
+         */
         private boolean containsSubject(
                         DefaultListModel<Subject> model,
                         int subjectID) {
@@ -613,6 +699,9 @@ public class StudentCurriculumUI extends JPanel {
         // COUNTER AND EDITING STATE
         // ----------------------------------
 
+        /**
+         * Updates the optional-subject count and minimum/maximum summary.
+         */
         private void updateCounter() {
 
                 if (selectionCountLabel == null) {
@@ -631,6 +720,9 @@ public class StudentCurriculumUI extends JPanel {
                                                 + ")");
         }
 
+        /**
+         * Updates editing availability and the message describing the curriculum state.
+         */
         private void updateEditingState() {
 
                 boolean editable = !curriculumComplete && !academicYearEnded;
@@ -654,6 +746,11 @@ public class StudentCurriculumUI extends JPanel {
                 }
         }
 
+        /**
+         * Enables or disables subject-selection and curriculum confirmation controls.
+         *
+         * @param enabled whether editing controls should be enabled
+         */
         private void setEditingEnabled(boolean enabled) {
 
                 if (addButton != null) {
@@ -681,6 +778,9 @@ public class StudentCurriculumUI extends JPanel {
         // CONFIRMATION
         // ----------------------------------
 
+        /**
+         * Validates the optional-subject count and confirms the curriculum with the service.
+         */
         private void handleConfirm() {
 
                 if (curriculumComplete || academicYearEnded) {
@@ -762,6 +862,11 @@ public class StudentCurriculumUI extends JPanel {
         // ERROR HANDLING
         // ----------------------------------
 
+        /**
+         * Shows a database error encountered while loading curriculum information.
+         *
+         * @param exception database exception to display
+         */
         private void showDatabaseError(SQLException exception) {
 
                 JOptionPane.showMessageDialog(
@@ -776,11 +881,20 @@ public class StudentCurriculumUI extends JPanel {
         // ACADEMIC YEAR OPTION
         // ----------------------------------
 
+        /**
+         * Represents an academic-year choice in the curriculum selector.
+         */
         private static class AcademicYearOption {
 
                 private final int academicYearID;
                 private final String academicYearName;
 
+                /**
+                 * Creates an academic-year selector item.
+                 *
+                 * @param academicYearID database identifier of the academic year
+                 * @param academicYearName displayed academic-year name
+                 */
                 public AcademicYearOption(
                                 int academicYearID,
                                 String academicYearName) {
@@ -789,10 +903,20 @@ public class StudentCurriculumUI extends JPanel {
                         this.academicYearName = academicYearName;
                 }
 
+                /**
+                 * Gets the database identifier of the selected academic year.
+                 *
+                 * @return academic year ID
+                 */
                 public int getAcademicYearID() {
                         return academicYearID;
                 }
 
+                /**
+                 * Returns the academic-year name for display in a Swing selector.
+                 *
+                 * @return displayed academic-year name
+                 */
                 @Override
                 public String toString() {
                         return academicYearName;

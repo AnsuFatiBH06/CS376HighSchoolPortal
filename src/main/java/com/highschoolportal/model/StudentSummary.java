@@ -23,6 +23,16 @@ public class StudentSummary {
     // The student's current certificate qualification status
     private final String certificateStatus;
 
+    /**
+     * Creates the student details shown in manager-facing student lists.
+     *
+     * @param studentID student's identifier
+     * @param studentName student's full name
+     * @param email student's email address
+     * @param dob student's date of birth
+     * @param academicYearName student's academic-year name
+     * @param certificateStatus current qualification status
+     */
     public StudentSummary(int studentID, String studentName, String email, LocalDate dob,
                           String academicYearName, String certificateStatus) {
         this.studentID = studentID;
@@ -33,27 +43,32 @@ public class StudentSummary {
         this.certificateStatus = certificateStatus;
     }
 
-    // Getters
+    /** @return the student's identifier */
     public int getStudentID() {
         return studentID;
     }
 
+    /** @return the student's full name */
     public String getStudentName() {
         return studentName;
     }
 
+    /** @return the student's email address */
     public String getEmail() {
         return email;
     }
 
+    /** @return the student's date of birth */
     public LocalDate getDOB() {
         return this.dob;
     }
 
+    /** @return the student's academic-year name */
     public String getAcademicYearName() {
         return academicYearName;
     }
 
+    /** @return the student's current certificate status */
     public String getCertificateStatus() {
         return certificateStatus;
     }

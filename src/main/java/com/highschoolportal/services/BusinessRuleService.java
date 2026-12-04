@@ -9,18 +9,36 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
+/** Applies school-scoped academic-year and curriculum rules for managers. */
 public class BusinessRuleService {
 
     private final AcademicYearRepository academicYearRepository;
 
+    /** Creates the service using the default academic-year repository. */
     public BusinessRuleService() {
         this(new AcademicYearRepository());
     }
 
+    /**
+     * Creates the service with a repository, primarily for package-level tests.
+     *
+     * @param academicYearRepository repository used for academic-year operations
+     */
     BusinessRuleService(AcademicYearRepository academicYearRepository) {
         this.academicYearRepository = academicYearRepository;
     }
 
+    /**
+     * Validates an academic-year name, date range, and curriculum limits.
+     *
+     * @param name academic-year name
+     * @param startDate first date of the year
+     * @param endDate last date of the year
+     * @param minOptionalSubjects minimum optional subjects required
+     * @param maxOptionalSubjects maximum optional subjects allowed
+     * @param requiredPassedSubjects number of subjects that must be passed
+     * @return {@code null} if valid, otherwise the first validation message
+     */
     public static String validateAcademicYear(
             String name,
             LocalDate startDate,
@@ -52,6 +70,14 @@ public class BusinessRuleService {
         );
     }
 
+    /**
+     * Validates optional-subject bounds and the required passed-subject count.
+     *
+     * @param minOptionalSubjects minimum optional subjects required
+     * @param maxOptionalSubjects maximum optional subjects allowed
+     * @param requiredPassedSubjects number of subjects that must be passed
+     * @return {@code null} if valid, otherwise the first validation message
+     */
     public static String validateRules(
             int minOptionalSubjects,
             int maxOptionalSubjects,
@@ -76,6 +102,21 @@ public class BusinessRuleService {
         return null;
     }
 
+    /**
+     * Creates a new academic year for the manager's approved school.
+     *
+     * @param manager manager creating the academic year
+     * @param name academic-year name
+     * @param startDate first date of the year
+     * @param endDate last date of the year
+     * @param minOptionalSubjects minimum optional subjects required
+     * @param maxOptionalSubjects maximum optional subjects allowed
+     * @param requiredPassedSubjects number of subjects that must be passed
+     * @return the academic year with its generated database identifier
+     * @throws IllegalStateException if the manager is unassigned or the school is unapproved
+     * @throws IllegalArgumentException if the year is invalid or its name already exists
+     * @throws SQLException if the repository cannot check or create the academic year
+     */
     public AcademicYear createAcademicYear(
             Manager manager,
             String name,
@@ -131,6 +172,14 @@ public class BusinessRuleService {
         return academicYearRepository.create(academicYear);
     }
 
+    /**
+     * Lists academic years belonging to the manager's school.
+     *
+     * @param manager manager whose school scopes the results
+     * @return academic years for the manager's school
+     * @throws IllegalStateException if the manager is not associated with a school
+     * @throws SQLException if the repository cannot retrieve the years
+     */
     public List<AcademicYear> getAcademicYears(Manager manager)
             throws SQLException {
 
@@ -139,6 +188,16 @@ public class BusinessRuleService {
         return academicYearRepository.findBySchoolID(manager.getSchoolID());
     }
 
+    /**
+     * Opens the exam period for an academic year in the manager's approved school.
+     *
+     * @param manager manager performing the change
+     * @param academicYearID academic year to open
+     * @return {@code true} if the repository changed the exam-period state
+     * @throws IllegalStateException if the school is not approved or the manager is unassigned
+     * @throws IllegalArgumentException if the academic-year ID is not positive
+     * @throws SQLException if the repository cannot update the period
+     */
     public boolean enableExamPeriod(Manager manager, int academicYearID) throws SQLException {
         validateManager(manager);
 
@@ -157,6 +216,16 @@ public class BusinessRuleService {
         return academicYearRepository.enableExamPeriod(academicYearID, manager.getSchoolID());
     }
 
+    /**
+     * Closes the exam period for an academic year in the manager's approved school.
+     *
+     * @param manager manager performing the change
+     * @param academicYearID academic year to close
+     * @return {@code true} if the repository changed the exam-period state
+     * @throws IllegalStateException if the school is not approved or the manager is unassigned
+     * @throws IllegalArgumentException if the academic-year ID is not positive
+     * @throws SQLException if the repository cannot update the period
+     */
     public boolean disableExamPeriod(Manager manager, int academicYearID) throws SQLException {
         validateManager(manager);
 
@@ -175,6 +244,17 @@ public class BusinessRuleService {
         return academicYearRepository.disableExamPeriod(academicYearID, manager.getSchoolID());
     }
 
+    /**
+     * Ends an academic year after confirming it belongs to the manager's school
+     * and its exam period is closed.
+     *
+     * @param manager manager performing the change
+     * @param academicYearID academic year to end
+     * @throws IllegalStateException if the manager or school is ineligible, the year
+     *         has ended, or its exam period remains open
+     * @throws IllegalArgumentException if the ID is invalid or the year belongs elsewhere
+     * @throws SQLException if the repository cannot read or end the year
+     */
     public void endAcademicYear(
             Manager manager,
             int academicYearID) throws SQLException {
@@ -225,6 +305,19 @@ public class BusinessRuleService {
         }
     }
 
+    /**
+     * Updates curriculum limits after verifying offered-subject counts and ownership.
+     *
+     * @param manager manager performing the change
+     * @param academicYearID academic year whose rules are updated
+     * @param minOptionalSubjects minimum optional subjects required
+     * @param maxOptionalSubjects maximum optional subjects allowed
+     * @param requiredPassedSubjects number of subjects that must be passed
+     * @throws IllegalStateException if the manager is unassigned or the school is unapproved
+     * @throws IllegalArgumentException if rules are invalid, the year is not owned,
+     *         or limits exceed the offered subject counts
+     * @throws SQLException if the repository cannot query or update the rules
+     */
     public void updateRules(
             Manager manager,
             int academicYearID,
@@ -303,6 +396,12 @@ public class BusinessRuleService {
         }
     }
 
+    /**
+     * Requires a signed-in manager associated with a school.
+     *
+     * @param manager manager to validate
+     * @throws IllegalStateException if no manager is supplied or the manager has no school
+     */
     private void validateManager(Manager manager) {
 
         if (manager == null) {

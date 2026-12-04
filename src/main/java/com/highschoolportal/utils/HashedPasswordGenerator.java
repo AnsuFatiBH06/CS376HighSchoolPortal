@@ -4,7 +4,15 @@ import java.util.Scanner;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
+/**
+ * Console utility that generates and verifies a BCrypt hash for an entered password.
+ */
 public class HashedPasswordGenerator {
+    /**
+     * Reads a password from the console, prints its BCrypt hash, and verifies the result.
+     *
+     * @param args command-line arguments; unused
+     */
     public static void main(String[] args) {
         Scanner cons = new Scanner(System.in);
 

@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
+/** Tests validation of student enrollment, filters, manager IDs, and notifications. */
 class StudentManagementServiceTest {
 
+    /** Verifies valid student enrollment details are accepted. */
     @Test
     void acceptsValidStudentDetails() {
 
@@ -18,6 +20,7 @@ class StudentManagementServiceTest {
         ));
     }
 
+    /** Verifies a blank first name is rejected. */
     @Test
     void rejectsBlankFirstName() {
 
@@ -29,6 +32,7 @@ class StudentManagementServiceTest {
         ).contains("first name"));
     }
 
+    /** Verifies a blank last name is rejected. */
     @Test
     void rejectsBlankLastName() {
 
@@ -40,6 +44,7 @@ class StudentManagementServiceTest {
         ).contains("last name"));
     }
 
+    /** Verifies a blank date of birth is rejected. */
     @Test
     void rejectsBlankDateOfBirth() {
 
@@ -51,6 +56,7 @@ class StudentManagementServiceTest {
         ).contains("date of birth"));
     }
 
+    /** Verifies a date of birth not in ISO format is rejected. */
     @Test
     void rejectsInvalidDateOfBirthFormat() {
 
@@ -62,6 +68,7 @@ class StudentManagementServiceTest {
         ).contains("YYYY-MM-DD"));
     }
 
+    /** Verifies a nonpositive academic-year ID is rejected. */
     @Test
     void rejectsInvalidAcademicYear() {
 
@@ -73,6 +80,7 @@ class StudentManagementServiceTest {
         ).contains("academic year"));
     }
 
+    /** Verifies digits are rejected in a first name. */
     @Test
     void rejectsInvalidFirstName() {
 
@@ -84,6 +92,7 @@ class StudentManagementServiceTest {
         ).contains("First name contains invalid characters"));
     }
 
+    /** Verifies digits are rejected in a last name. */
     @Test
     void rejectsInvalidLastName() {
 
@@ -95,7 +104,8 @@ class StudentManagementServiceTest {
         ).contains("Last name contains invalid characters"));
     }
 
-        @Test
+    /** Verifies invalid subject-code filter characters are rejected. */
+    @Test
     void rejectsInvalidSubjectCodeFilter() {
 
         assertTrue(StudentManagementService.validateStudentFilters(
@@ -104,6 +114,7 @@ class StudentManagementServiceTest {
         ).contains("Subject code contains invalid characters"));
     }
 
+    /** Verifies invalid certificate-status filter characters are rejected. */
     @Test
     void rejectsInvalidCertificateStatusFilter() {
 
@@ -113,6 +124,7 @@ class StudentManagementServiceTest {
         ).contains("Certificate status contains invalid characters"));
     }
 
+    /** Verifies a nonpositive manager ID is rejected for student listing. */
     @Test
     void rejectsInvalidManagerIDForStudentList() {
 
@@ -124,6 +136,7 @@ class StudentManagementServiceTest {
         assertTrue(exception.getMessage().contains("Manager"));
     }
 
+    /** Verifies a nonpositive manager ID is rejected for incomplete-curriculum listing. */
     @Test
     void rejectsInvalidManagerIDForIncompleteCurricula() {
 
@@ -136,6 +149,7 @@ class StudentManagementServiceTest {
         assertTrue(exception.getMessage().contains("Manager"));
     }
 
+    /** Verifies a valid notification message and identifiers are accepted. */
     @Test
     void acceptsValidNotification() {
 
@@ -146,6 +160,7 @@ class StudentManagementServiceTest {
         ));
     }
 
+    /** Verifies a nonpositive manager ID is rejected for notifications. */
     @Test
     void rejectsInvalidManagerForNotification() {
 
@@ -156,6 +171,7 @@ class StudentManagementServiceTest {
         ).contains("School Manager"));
     }
 
+    /** Verifies a nonpositive student ID is rejected for notifications. */
     @Test
     void rejectsInvalidStudentForNotification() {
 
@@ -166,6 +182,7 @@ class StudentManagementServiceTest {
         ).contains("student"));
     }
 
+    /** Verifies a blank notification message is rejected. */
     @Test
     void rejectsBlankNotificationMessage() {
 
@@ -176,6 +193,7 @@ class StudentManagementServiceTest {
         ).contains("notification message"));
     }
 
+    /** Verifies notification messages longer than 500 characters are rejected. */
     @Test
     void rejectsLongNotificationMessage() {
 

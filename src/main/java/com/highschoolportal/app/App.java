@@ -42,6 +42,13 @@ import com.highschoolportal.ui.teacherpages.TeacherHomePageUI;
 import com.highschoolportal.ui.teacherpages.TeacherSubjectStudentsUI;
 import com.highschoolportal.ui.teacherpages.UploadTeachingMaterialUI;
 
+/**
+ * Main application controller for the High School Portal.
+ * <p>
+ * Manages the primary window, page navigation and access restrictions,
+ * authentication state, password-change enforcement, and remember-me login.
+ * </p>
+ */
 public class App {
 
     private final JFrame mainFrame;
@@ -53,6 +60,11 @@ public class App {
     private boolean passwordChangeRequired;
     private final RememberMeCoordinator rememberMe = new RememberMeCoordinator();
 
+    /**
+     * Creates the portal application window and initializes its pages.
+     * The login page is shown first and any remembered login is restored
+     * asynchronously after initialization.
+     */
     public App() {
 
         pageHistory = new Stack<>();
@@ -76,18 +88,40 @@ public class App {
         restoreRememberedLogin();
     }
 
+    /**
+     * Returns the application's main window.
+     *
+     * @return the main Swing frame
+     */
     public JFrame getCurrentFrame() {
         return mainFrame;
     }
 
+    /**
+     * Returns the user currently signed in to the application.
+     *
+     * @return the current user, or {@code null} if no user is signed in
+     */
     public User getCurrentUser() {
         return currentUser;
     }
 
+    /**
+     * Updates the user currently signed in to the application.
+     *
+     * @param user the user to store as the current user
+     */
     public void setCurrentUser(User user) {
         currentUser = user;
     }
 
+    /**
+     * Displays a named page after applying authentication and role restrictions.
+     * Public pages remain accessible when signed out, while protected pages redirect
+     * to login and users requiring a password change are redirected to that page.
+     *
+     * @param pageName the page identifier to display
+     */
     public void showPage(String pageName) {
 
         if (currentUser == null) {
@@ -118,6 +152,13 @@ public class App {
         pageHistory.push(pageName);
     }
 
+    /**
+     * Determines whether the current role is permitted to view a page.
+     *
+     * @param pageName the page identifier to check
+     * @return {@code true} if the page is available to the current role;
+     *         {@code false} otherwise
+     */
     private boolean isPageAllowed(String pageName) {
 
         return switch (pageName) {
@@ -156,6 +197,10 @@ public class App {
         };
     }
 
+    /**
+     * Returns to the previously visited page.
+     * If no previous page exists in the navigation history, no action is taken.
+     */
     public void goBack() {
 
         if (pageHistory.size() <= 1) {
@@ -168,6 +213,10 @@ public class App {
         showPage(previousPage);
     }
 
+    /**
+     * Registers every login, administrative, manager, teacher, and student page
+     * with the application's card-layout container.
+     */
     private void addPages() {
 
         innerContainer.add(new LoginUI(this), PageNames.LOGIN);
@@ -210,6 +259,12 @@ public class App {
         innerContainer.add(new TeachingMaterialsUI(this), PageNames.STUDENT_TEACHING_MATERIALS);
     }
 
+    /**
+     * Completes a successful login by recording the user, role, and password-change
+     * requirement, then opens the appropriate page.
+     *
+     * @param result the result returned by the authentication service
+     */
     public void completeLogin(AuthenticationService.LoginResult result) {
 
         currentUser = result.user();
@@ -225,6 +280,10 @@ public class App {
         }
     }
 
+    /**
+     * Opens the home page associated with the current authenticated role.
+     * Signed-out users are returned to the login page.
+     */
     private void openHomePage() {
 
         if (currentUser == null || currentRole == null) {
@@ -240,6 +299,10 @@ public class App {
         }
     }
 
+    /**
+     * Clears the password-change requirement after a successful update and opens
+     * the home page for the current role.
+     */
     public void passwordChangeCompleted() {
 
         if (currentUser == null || !passwordChangeRequired) {
@@ -251,6 +314,10 @@ public class App {
         openHomePage();
     }
 
+    /**
+     * Clears all local authentication state and navigation history, displays login,
+     * and asynchronously revokes any remembered login.
+     */
     public void logout() {
 
         currentUser = null;
@@ -262,12 +329,21 @@ public class App {
 
         new SwingWorker<Void, Void>() {
 
+            /**
+             * Revokes the remembered login in a background worker thread.
+             *
+             * @return {@code null} after revocation completes
+             * @throws Exception if the remembered-login token cannot be removed
+             */
             @Override
             protected Void doInBackground() throws Exception {
                 rememberMe.forget();
                 return null;
             }
 
+            /**
+             * Reports a warning if remembered-login revocation could not be confirmed.
+             */
             @Override
             protected void done() {
                 try {
@@ -284,15 +360,29 @@ public class App {
         }.execute();
     }
 
+    /**
+     * Attempts to restore a previously remembered login in a background worker.
+     * A restored session is applied only when the user is not already signed in.
+     */
     private void restoreRememberedLogin() {
 
         new SwingWorker<java.util.Optional<AuthenticationService.LoginResult>, Void>() {
 
+            /**
+             * Loads and validates the remembered login outside the Swing event thread.
+             *
+             * @return an authentication result if a valid remembered session exists
+             * @throws Exception if local token loading or authentication restoration fails
+             */
             @Override
             protected java.util.Optional<AuthenticationService.LoginResult> doInBackground() throws Exception {
                 return rememberMe.restore();
             }
 
+            /**
+             * Completes remember-me restoration on the Swing event thread and reports
+             * failures without interrupting normal application use.
+             */
             @Override
             protected void done() {
                 try {
@@ -309,6 +399,11 @@ public class App {
         }.execute();
     }
 
+    /**
+     * Starts the High School Portal application.
+     *
+     * @param args command-line arguments supplied by the JVM
+     */
     public static void main(String[] args) {
         new App();
     }

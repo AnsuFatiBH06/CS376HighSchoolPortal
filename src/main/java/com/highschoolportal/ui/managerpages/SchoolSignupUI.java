@@ -8,6 +8,9 @@ import com.highschoolportal.model.Manager;
 import com.highschoolportal.model.School;
 import com.highschoolportal.ui.RulesDialog;
 
+/**
+ * Presents the school registration form for a logged-in school manager.
+ */
 public class SchoolSignupUI extends JPanel {
     private App app;
 
@@ -29,11 +32,19 @@ public class SchoolSignupUI extends JPanel {
             """
         ;
 
+    /**
+     * Creates the school registration form and its validation-rule controls.
+     *
+     * @param app application controller used for session access and navigation
+     */
     public SchoolSignupUI(App app) {
         this.app = app;
         initializeComponents();
     }
 
+    /**
+     * Builds the school details form and wires registration, clear, and navigation actions.
+     */
     private void initializeComponents() {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
@@ -131,6 +142,15 @@ public class SchoolSignupUI extends JPanel {
         backButton.addActionListener(event -> this.app.goBack());
     }
 
+    /**
+     * Adds a labeled text field to the school details form.
+     *
+     * @param panel form panel receiving the controls
+     * @param constraints grid constraints used to position the controls
+     * @param row form row index
+     * @param label text displayed for the field
+     * @param field text field to add
+     */
     private void addField(
             JPanel panel,
             GridBagConstraints constraints,
@@ -149,6 +169,9 @@ public class SchoolSignupUI extends JPanel {
         panel.add(field, constraints);
     }
 
+    /**
+     * Validates the entered school details and submits the registration for the current manager.
+     */
     private void registerSchool() {
         Manager manager = (Manager) app.getCurrentUser();
 
@@ -182,6 +205,9 @@ public class SchoolSignupUI extends JPanel {
         }
     }
 
+    /**
+     * Clears all school details from the registration form.
+     */
     private void clearForm() {
         schoolNameField.setText("");
         emailField.setText("");
@@ -189,6 +215,13 @@ public class SchoolSignupUI extends JPanel {
         addressField.setText("");
     }
 
+    /**
+     * Displays a yes/no confirmation dialog.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -198,6 +231,11 @@ public class SchoolSignupUI extends JPanel {
         );
     }
 
+    /**
+     * Shows an error message in the school-management page.
+     *
+     * @param message error details to display
+     */
     private void showError(String message) {
             JOptionPane.showMessageDialog(
                 this,

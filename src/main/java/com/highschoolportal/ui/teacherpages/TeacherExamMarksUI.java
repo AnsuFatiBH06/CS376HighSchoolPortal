@@ -20,6 +20,13 @@ public final class TeacherExamMarksUI extends JDialog {
     private final User user;
     private final ExamMarkService service = new ExamMarkService();
     private final DefaultTableModel model = new DefaultTableModel(new String[]{"Student","Subject","Academic year","Series entered","Final mark","Result","Marking"},0) {
+        /**
+         * Keeps exam-mark rows read-only; updates use the mark input and save action.
+         *
+         * @param row model row being queried
+         * @param column model column being queried
+         * @return {@code false} because table cells are display-only
+         */
         @Override public boolean isCellEditable(int row,int column) { return false; }
     };
     private final JTable table = new JTable(model);
@@ -30,6 +37,11 @@ public final class TeacherExamMarksUI extends JDialog {
     private List<MarkEntry> entries = List.of();
     private boolean busy;
 
+    /**
+     * Opens the exam-marks dialog for the currently logged-in teacher.
+     *
+     * @param app application controller used to access the current user and parent frame
+     */
     public static void open(App app) {
         User user=app.getCurrentUser();
         if(user==null) return;
@@ -37,6 +49,12 @@ public final class TeacherExamMarksUI extends JDialog {
         dialog.load(-1,1);
         dialog.setVisible(true);
     }
+    /**
+     * Creates a modal exam-marks dialog tied to the specified teacher session.
+     *
+     * @param app application controller used for frame access and session validation
+     * @param user teacher whose assigned marks are displayed
+     */
     private TeacherExamMarksUI(App app,User user) {
         super(app.getCurrentFrame(),"Teacher exam marks",true);
         this.app=app;this.user=user;
@@ -60,21 +78,39 @@ public final class TeacherExamMarksUI extends JDialog {
         save.addActionListener(e->save());
         refresh.addActionListener(e->load(-1,1));
         close.addActionListener(e->{if(!busy) dispose();});
-        addWindowListener(new WindowAdapter(){@Override public void windowClosing(WindowEvent e){if(!busy)dispose();}});
+        addWindowListener(new WindowAdapter(){
+            /**
+             * Closes the dialog only when no background operation is active.
+             *
+             * @param e window-closing event
+             */
+            @Override public void windowClosing(WindowEvent e){if(!busy)dispose();}
+        });
         updateControls();
     }
+    /**
+     * Returns the selected mark entry, translating from the sorted view row.
+     *
+     * @return selected entry, or {@code null} if there is no valid selection
+     */
     private MarkEntry selected() {
         int row=table.getSelectedRow();
         if(row<0)return null;
         int index=table.convertRowIndexToModel(row);
         return index>=0&&index<entries.size()?entries.get(index):null;
     }
+    /**
+     * Adjusts the available examination series and displayed mark after selection changes.
+     */
     private void selectionChanged() {
         MarkEntry entry=selected();
         series.setModel(new SpinnerNumberModel(1,1,entry==null?1:Math.max(1,entry.seriesCount()),1));
         if(series.getEditor() instanceof JSpinner.DefaultEditor editor) editor.getTextField().setEditable(false);
         showMark();updateControls();
     }
+    /**
+     * Displays the selected series mark and its applicable pass and maximum marks.
+     */
     private void showMark() {
         MarkEntry entry=selected();
         var current=entry==null?null:entry.marks().get((Integer)series.getValue());
@@ -82,22 +118,51 @@ public final class TeacherExamMarksUI extends JDialog {
         if(entry==null)info.setText("Select a student and examination series.");
         else info.setText("Pass mark: "+entry.passMark()+" | Subject maximum (all series): "+entry.maxMark()+" | Existing marks: "+entry.marks());
     }
+    /**
+     * Checks whether the dialog's teacher remains the logged-in user.
+     *
+     * @return {@code true} when the original teacher session is still active
+     */
     private boolean current() {return app.getCurrentUser()==user;}
+    /**
+     * Enables mark editing and dialog actions according to selection, session, and load state.
+     */
     private void updateControls() {
         MarkEntry entry=selected();boolean editable=!busy&&current()&&entry!=null&&entry.editable();
         save.setEnabled(editable);mark.setEnabled(editable);series.setEnabled(!busy&&entry!=null&&entry.seriesCount()>0);
         refresh.setEnabled(!busy&&current());close.setEnabled(!busy);table.setEnabled(!busy);
     }
+    /**
+     * Describes whether an entry is frozen, closed, editable, or missing rules.
+     *
+     * @param entry mark entry to assess
+     * @return status label shown in the table
+     */
     private String marking(MarkEntry entry) {
         if(entry.frozen())return "Frozen";
         if(!entry.examOpen())return "Exam closed";
         return entry.editable()?"Open":"Rules missing";
     }
+    /**
+     * Loads assigned mark entries and optionally restores a selected detail and series.
+     *
+     * @param detailID detail identifier to reselect, or a negative value for no selection
+     * @param selectedSeries series number to restore when the detail is found
+     */
     private void load(int detailID,int selectedSeries) {
         if(busy||!current())return;
         busy=true;updateControls();status.setText("Loading exam marks...");
         new SwingWorker<List<MarkEntry>,Void>() {
+            /**
+             * Fetches exam mark entries assigned to the current teacher.
+             *
+             * @return mark entries for the teacher's assigned students
+             * @throws Exception if the mark query fails
+             */
             @Override protected List<MarkEntry> doInBackground() throws Exception {return service.listForTeacher(user);}
+            /**
+             * Displays loaded marks, restores selection, or reports a loading failure.
+             */
             @Override protected void done() {
                 busy=false;
                 if(!current()){dispose();return;}
@@ -116,13 +181,25 @@ public final class TeacherExamMarksUI extends JDialog {
             }
         }.execute();
     }
+    /**
+     * Validates and saves the selected student's mark for the selected examination series.
+     */
     private void save() {
         MarkEntry entry=selected();if(busy||!current()||entry==null||!entry.editable())return;
         try {series.commitEdit();}catch(java.text.ParseException ex){JOptionPane.showMessageDialog(this,"Select a valid series.");return;}
         int number=(Integer)series.getValue();String value=mark.getText();
         busy=true;updateControls();status.setText("Saving mark...");
         new SwingWorker<ExamMarkRules.Result,Void>() {
+            /**
+             * Saves the mark through the exam-mark service.
+             *
+             * @return calculated total and result status
+             * @throws Exception if the mark is invalid or cannot be saved
+             */
             @Override protected ExamMarkRules.Result doInBackground() throws Exception {return service.saveMark(user,entry.detailID(),number,value);}
+            /**
+             * Displays the saved result and refreshes the selected mark entry.
+             */
             @Override protected void done(){
                 busy=false;if(!current()){dispose();return;}
                 try {ExamMarkRules.Result result=get();JOptionPane.showMessageDialog(TeacherExamMarksUI.this,"Mark saved. Total: "+result.total()+" | Result: "+result.status());load(entry.detailID(),number);}
@@ -130,6 +207,11 @@ public final class TeacherExamMarksUI extends JDialog {
             }
         }.execute();
     }
+    /**
+     * Displays the underlying cause of an exam-mark operation failure.
+     *
+     * @param error exception raised by the operation or worker
+     */
     private void showError(Exception error) {
         Throwable cause=error instanceof ExecutionException&&error.getCause()!=null?error.getCause():error;
         JOptionPane.showMessageDialog(this,cause.getMessage(),"Exam marks",JOptionPane.ERROR_MESSAGE);

@@ -15,8 +15,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** Performs database operations for school academic years and their rules. */
 public class AcademicYearRepository {
 
+    /**
+     * Checks whether a school's registration status is approved.
+     *
+     * @param schoolID school identifier
+     * @return {@code true} when the school exists and is approved
+     * @throws SQLException if the database query fails
+     */
     public boolean isSchoolApproved(int schoolID) throws SQLException {
         String sql = "SELECT Status FROM School WHERE SchoolID = ?";
 
@@ -32,6 +40,14 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Checks whether the school already has an academic year with the supplied name.
+     *
+     * @param schoolID school identifier
+     * @param name academic-year name
+     * @return {@code true} when a matching year exists
+     * @throws SQLException if the database query fails
+     */
     public boolean existsBySchoolAndName(int schoolID, String name)
             throws SQLException {
 
@@ -54,6 +70,13 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Inserts an academic year and returns it with its generated ID.
+     *
+     * @param academicYear academic-year data to save
+     * @return saved year with its generated identifier and closed exam period
+     * @throws SQLException if insertion fails or no generated ID is returned
+     */
     public AcademicYear create(AcademicYear academicYear) throws SQLException {
 
         String sql = """
@@ -103,6 +126,13 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Lists academic years for a school, newest start date first.
+     *
+     * @param schoolID school identifier
+     * @return years belonging to the school
+     * @throws SQLException if the query fails
+     */
     public List<AcademicYear> findBySchoolID(int schoolID) throws SQLException {
 
         String sql = """
@@ -131,6 +161,14 @@ public class AcademicYearRepository {
         return years;
     }
 
+    /**
+     * Finds an academic year only when both its ID and school ID match.
+     *
+     * @param academicYearID academic-year identifier
+     * @param schoolID school identifier
+     * @return matching year, or empty when it is not owned by that school
+     * @throws SQLException if the query fails
+     */
     public Optional<AcademicYear> findByIDAndSchoolID(
             int academicYearID, int schoolID) throws SQLException {
 
@@ -156,6 +194,14 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Opens the exam period if the year belongs to the school and has not ended.
+     *
+     * @param academicYearID academic-year identifier
+     * @param schoolID owning school identifier
+     * @return {@code true} if exactly one year was changed
+     * @throws SQLException if the update fails
+     */
     public boolean enableExamPeriod(int academicYearID, int schoolID) throws SQLException {
         String sql = """
                 UPDATE AcademicYear
@@ -176,6 +222,14 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Closes an open exam period for a year that has not ended.
+     *
+     * @param academicYearID academic-year identifier
+     * @param schoolID owning school identifier
+     * @return {@code true} if exactly one year was changed
+     * @throws SQLException if the update fails
+     */
     public boolean disableExamPeriod(int academicYearID, int schoolID) throws SQLException {
         String sql = """
                 UPDATE AcademicYear
@@ -196,8 +250,15 @@ public class AcademicYearRepository {
         }
     }
 
-    // Ends an academic year if it belongs to the school,
-    // is not already ended, and its exam period is closed.
+    /**
+     * Ends a year belonging to the school when its exam period is closed, then
+     * finalizes qualification statuses for its enrolled students.
+     *
+     * @param academicYearID academic-year identifier
+     * @param schoolID owning school identifier
+     * @return {@code true} if the year was ended and finalization was triggered
+     * @throws SQLException if ending the year or finalizing student status fails
+     */
     public boolean endAcademicYear(int academicYearID, int schoolID)
             throws SQLException {
 
@@ -233,14 +294,36 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Counts optional subject offerings in an academic year.
+     *
+     * @param academicYearID academic-year identifier
+     * @return number of optional offerings
+     * @throws SQLException if the count query fails
+     */
     public int countOptionalSubjects(int academicYearID) throws SQLException {
         return countSubjects(academicYearID, true);
     }
 
+    /**
+     * Counts all subject offerings in an academic year.
+     *
+     * @param academicYearID academic-year identifier
+     * @return number of offerings
+     * @throws SQLException if the count query fails
+     */
     public int countSubjects(int academicYearID) throws SQLException {
         return countSubjects(academicYearID, false);
     }
 
+    /**
+     * Counts offerings, optionally restricting the count to optional subjects.
+     *
+     * @param academicYearID academic-year identifier
+     * @param optionalOnly whether to count only non-core offerings
+     * @return number of matching offerings
+     * @throws SQLException if the count query fails
+     */
     private int countSubjects(int academicYearID, boolean optionalOnly)
             throws SQLException {
 
@@ -268,6 +351,17 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Updates curriculum limits for an unended year belonging to the school.
+     *
+     * @param academicYearID academic-year identifier
+     * @param schoolID owning school identifier
+     * @param minOptionalSubjects minimum optional-subject count
+     * @param maxOptionalSubjects maximum optional-subject count
+     * @param requiredPassedSubjects number of passed subjects required
+     * @return {@code true} if exactly one year was updated
+     * @throws SQLException if the update fails
+     */
     public boolean updateRules(
             int academicYearID,
             int schoolID,
@@ -298,6 +392,13 @@ public class AcademicYearRepository {
         }
     }
 
+    /**
+     * Maps a database row to an academic-year model, converting SQL dates to local dates.
+     *
+     * @param result current result-set row
+     * @return mapped academic year
+     * @throws SQLException if a selected column cannot be read
+     */
     private AcademicYear mapRow(ResultSet result) throws SQLException {
 
         java.sql.Date sqlStartDate = result.getDate("StartDate");

@@ -9,8 +9,16 @@ import java.util.OptionalInt;
 
 import com.highschoolportal.database.MySQLConnect;
 
+/** Persists, validates, and revokes hashed remember-me tokens. */
 public class RememberMeTokenRepository {
 
+    /**
+     * Stores a token hash with a 30-day expiry.
+     *
+     * @param credentialsID account credential identifier
+     * @param tokenHash SHA-256 token hash
+     * @throws SQLException if the insert fails
+     */
     public void save(int credentialsID, String tokenHash)
             throws SQLException {
 
@@ -33,6 +41,13 @@ public class RememberMeTokenRepository {
         }
     }
 
+    /**
+     * Finds the active account for a token hash that has not expired or been revoked.
+     *
+     * @param tokenHash SHA-256 token hash
+     * @return valid account ID, or empty if no eligible token exists
+     * @throws SQLException if the lookup fails
+     */
     public OptionalInt findValidCredentialsID(String tokenHash)
             throws SQLException {
 
@@ -66,6 +81,12 @@ public class RememberMeTokenRepository {
         }
     }
 
+    /**
+     * Marks an unrevoked token hash as revoked.
+     *
+     * @param tokenHash SHA-256 token hash to revoke
+     * @throws SQLException if the update fails
+     */
     public void revoke(String tokenHash) throws SQLException {
 
         String sql = """

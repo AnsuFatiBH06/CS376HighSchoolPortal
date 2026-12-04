@@ -14,6 +14,9 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.Map;
 
+/**
+ * Provides student navigation and displays qualification status by academic year.
+ */
 public class StudentHomePageUI extends JPanel {
 
     private final App app;
@@ -24,6 +27,11 @@ public class StudentHomePageUI extends JPanel {
 
     private boolean loadingYears = false;
 
+    /**
+     * Creates the student dashboard and loads enrolled academic years when shown.
+     *
+     * @param app application controller used for navigation and session access
+     */
     public StudentHomePageUI(App app) {
         this.app = app;
         this.studentService = new StudentManagementService();
@@ -112,6 +120,11 @@ public class StudentHomePageUI extends JPanel {
         logoutButton.addActionListener(event -> handleLogout());
 
         addComponentListener(new ComponentAdapter() {
+            /**
+             * Loads the student's academic years when the dashboard becomes visible.
+             *
+             * @param event component visibility event
+             */
             @Override
             public void componentShown(ComponentEvent event) {
                 loadAcademicYears();
@@ -129,6 +142,13 @@ public class StudentHomePageUI extends JPanel {
         });
     }
 
+    /**
+     * Displays a yes/no confirmation dialog.
+     *
+     * @param message confirmation message
+     * @param title dialog title
+     * @return selected dialog option
+     */
     private int showConfirmationPrompt(String message, String title) {
             return JOptionPane.showConfirmDialog(
                 this,
@@ -138,6 +158,9 @@ public class StudentHomePageUI extends JPanel {
         );
     }
 
+    /**
+     * Logs out after the student confirms the action.
+     */
     private void handleLogout() {
         if (showConfirmationPrompt(
                                 "Are you sure of logging out?", 
@@ -147,6 +170,9 @@ public class StudentHomePageUI extends JPanel {
                         }
     }
 
+    /**
+     * Loads academic years in which the current student is enrolled.
+     */
     private void loadAcademicYears() {
         User currentUser = app.getCurrentUser();
 
@@ -202,6 +228,9 @@ public class StudentHomePageUI extends JPanel {
         }
     }
 
+    /**
+     * Retrieves and displays qualification status for the selected academic year.
+     */
     private void updateQualificationStatus() {
         User currentUser = app.getCurrentUser();
         AcademicYearOption selectedYear =
@@ -233,20 +262,39 @@ public class StudentHomePageUI extends JPanel {
         }
     }
 
+    /**
+     * Represents an academic-year choice in the qualification selector.
+     */
     private static class AcademicYearOption {
 
         private final int academicYearID;
         private final String name;
 
+        /**
+         * Creates a display option for an academic year.
+         *
+         * @param academicYearID database identifier of the academic year
+         * @param name displayed academic-year name
+         */
         public AcademicYearOption(int academicYearID, String name) {
             this.academicYearID = academicYearID;
             this.name = name;
         }
 
+        /**
+         * Gets the database identifier of the academic year.
+         *
+         * @return academic year ID
+         */
         public int getAcademicYearID() {
             return academicYearID;
         }
 
+        /**
+         * Returns the academic-year name for display in a Swing selector.
+         *
+         * @return the displayed academic-year name
+         */
         @Override
         public String toString() {
             return name;

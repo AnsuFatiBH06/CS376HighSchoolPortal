@@ -8,27 +8,54 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 
+/** Creates teachers and maintains school-scoped teacher assignments. */
 public class TeacherRepository {
 
+    /** Opens connections used by repository operations. */
     @FunctionalInterface
     public interface ConnectionProvider {
+        /**
+         * Opens a database connection.
+         *
+         * @return open connection
+         * @throws SQLException if a connection cannot be opened
+         */
         Connection open() throws SQLException;
     }
 
     private final ConnectionProvider connections;
 
+    /** Creates the repository using the application's default database connection. */
     public TeacherRepository() {
         this(() -> MySQLConnect.getInstance().getConnection());
     }
 
-    /** Supply an isolated database connection in integration tests. */
+    /**
+     * Creates the repository with an explicit connection provider.
+     *
+     * @param connections connection source, commonly isolated in integration tests
+     * @throws NullPointerException if {@code connections} is null
+     */
     public TeacherRepository(ConnectionProvider connections) {
         this.connections = java.util.Objects.requireNonNull(connections);
     }
 
-
+    /** Identifiers linking a newly created teacher, credentials, and school. */
     public record CreatedTeacher(int teacherID, int credentialsID, int schoolID) {}
 
+    /**
+     * Creates teacher credentials and profile in a transaction after checking manager
+     * authorization, school domain, and email uniqueness.
+     *
+     * @param managerID manager creating the teacher
+     * @param firstName teacher's first name
+     * @param lastName teacher's last name
+     * @param email teacher's school email
+     * @param dateOfBirth teacher's date of birth
+     * @param passwordHash hash of the temporary password
+     * @return identifiers for the created teacher, credentials, and school
+     * @throws SQLException if authorization, validation, insertion, or commit fails
+     */
     public CreatedTeacher createForManager(
             int managerID, String firstName, String lastName,
             String email, LocalDate dateOfBirth, String passwordHash)
@@ -99,6 +126,14 @@ public class TeacherRepository {
         }
     }
 
+    /**
+     * Verifies that the manager is active and belongs to an approved school.
+     *
+     * @param connection active transaction connection
+     * @param managerID manager identifier
+     * @return approved school identifier
+     * @throws SQLException if the manager is ineligible or the query fails
+     */
     private int getApprovedSchoolForManager(Connection connection, int managerID)
             throws SQLException {
         String sql = """
@@ -122,6 +157,14 @@ public class TeacherRepository {
         }
     }
 
+    /**
+     * Ensures the teacher's email domain matches the school's configured domain.
+     *
+     * @param connection active database connection
+     * @param schoolID school identifier
+     * @param email teacher email address
+     * @throws SQLException if the school is missing or the email domain differs
+     */
     private void validateSchoolEmailDomain(Connection connection, int schoolID,
             String email) throws SQLException {
         String sql = "SELECT EmailDomain FROM School WHERE SchoolID = ?";
@@ -140,6 +183,13 @@ public class TeacherRepository {
         }
     }
 
+    /**
+     * Rejects an email address already used by any account type.
+     *
+     * @param connection active database connection
+     * @param email email address to check
+     * @throws SQLException if the email is already registered or the query fails
+     */
     private void ensureEmailNotAlreadyRegistered(Connection connection, String email)
             throws SQLException {
         String sql = """
@@ -161,16 +211,34 @@ public class TeacherRepository {
         }
     }
 
-    // Values displayed by the manager's teacher assignment form.
+    /** Teacher option rendered in a manager's assignment form. */
     public record TeacherOption(int teacherID, String displayName) {
+        /**
+         * Returns the display label used by selection controls.
+         *
+         * @return teacher display name
+         */
         @Override public String toString() { return displayName; }
     }
 
+    /** Subject offering option and its current teacher assignment. */
     public record SubjectOfferingOption(int subjectAcademicYearID, String displayName,
                                         Integer assignedTeacherID) {
+        /**
+         * Returns the display label used by selection controls.
+         *
+         * @return offering display name
+         */
         @Override public String toString() { return displayName; }
     }
 
+    /**
+     * Lists active teachers associated with the manager's approved school.
+     *
+     * @param managerID manager identifier
+     * @return teacher options ordered by last and first name
+     * @throws SQLException if the query fails
+     */
     public java.util.List<TeacherOption> listTeachersForManager(int managerID) throws SQLException {
         String sql = """
                 SELECT t.TeacherID, t.FName, t.LName, t.Email
@@ -199,6 +267,13 @@ public class TeacherRepository {
         return options;
     }
 
+    /**
+     * Lists offerings in the manager's school with their current teacher assignment.
+     *
+     * @param managerID manager identifier
+     * @return offering options ordered by year and subject
+     * @throws SQLException if the query fails
+     */
     public java.util.List<SubjectOfferingOption> listSubjectOfferingsForManager(int managerID)
             throws SQLException {
         String sql = """
@@ -234,8 +309,13 @@ public class TeacherRepository {
     }
 
     /**
-     * Assign/reassign a teacher only when the manager, teacher, subject and
-     * academic year belong to the same approved school.
+     * Assigns or reassigns a teacher only when the manager, teacher, subject,
+     * and academic year belong to the same approved school.
+     *
+     * @param managerID manager performing the assignment
+     * @param teacherID teacher to assign
+     * @param subjectAcademicYearID subject offering to update
+     * @throws SQLException if authorization fails or the update cannot be verified
      */
     public void assignTeacherForManager(int managerID, int teacherID,
                                         int subjectAcademicYearID) throws SQLException {
@@ -276,6 +356,17 @@ public class TeacherRepository {
         }
     }
 
+    /**
+     * Checks whether the same teacher is already assigned to the offering under
+     * the manager's approved-school authorization.
+     *
+     * @param connection active database connection
+     * @param managerID manager identifier
+     * @param teacherID teacher identifier
+     * @param offeringID subject offering identifier
+     * @return {@code true} when the requested assignment already exists
+     * @throws SQLException if the query fails
+     */
     private boolean hasCurrentAssignment(Connection connection, int managerID, int teacherID,
                                          int offeringID) throws SQLException {
         String sql = """
